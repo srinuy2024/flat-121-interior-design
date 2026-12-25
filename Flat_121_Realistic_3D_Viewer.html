@@ -25,6 +25,9 @@
   aside h2{font-size:14px;margin:0 0 2px}
   .sub{color:#6b665e;margin-bottom:10px}
   .sw{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid #e6e3db;border-radius:8px;background:#f8f7f3;margin-bottom:8px}
+  .swSel{width:100%;margin-top:4px;padding:4px 6px;border:1px solid #cfcac0;border-radius:5px;background:#fff;font-size:11.5px;color:#1c1b19;cursor:pointer}
+  .resetBtn{width:100%;padding:6px 10px;margin-bottom:10px;border:1px solid #cfcac0;background:#fff;border-radius:6px;font-size:11.5px;cursor:pointer;color:#1f2937;font-weight:600}
+  .resetBtn:hover{background:#f3f1ec}
   .chip{width:40px;height:40px;border-radius:6px;border:1px solid rgba(0,0,0,.25);flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
   .note{background:#f8f7f3;border:1px solid #e6e3db;border-radius:8px;padding:9px;line-height:1.5;color:#5c574f}
   .ok{color:#0f5132;font-weight:600;margin-top:6px;display:block}
@@ -366,18 +369,19 @@ const AREAS = [
   ok:'Verify 4511 crack wood grain direction in physical swatch book.',
   sw:[['TV back panel (marble-look, reference)','marble'],['Wall slat panelling (empty wall)','3124'],['Bottom drawers','3105'],['Display shelves','4511']],
   build(g){
-    slatWall(g,{w:11.5,h:10,code:'3124'});
+    const c=k=>getCode(this,k);
+    slatWall(g,{w:11.5,h:10,code:c(1)});
     const u=new THREE.Group(); u.position.z=0.09; g.add(u);
     const bw=9.6;
-    doorRow(u,{x0:-bw/2,y:0,w:bw,h:0.8,d:1.6,n:3,code:'3105',kind:'drawer'});
-    doorRow(u,{x0:-bw/2,y:0.8,w:bw,h:0.8,d:1.6,n:3,code:'3105',kind:'drawer'});
-    box(u,bw+0.1,0.1,1.7,M('3105'),0,1.6,0);
-    box(u,4.8,6.0,0.2,M('marble'),0,1.7,0);
+    doorRow(u,{x0:-bw/2,y:0,w:bw,h:0.8,d:1.6,n:3,code:c(2),kind:'drawer'});
+    doorRow(u,{x0:-bw/2,y:0.8,w:bw,h:0.8,d:1.6,n:3,code:c(2),kind:'drawer'});
+    box(u,bw+0.1,0.1,1.7,M(c(2)),0,1.6,0);
+    box(u,4.8,6.0,0.2,M(c(0)),0,1.7,0);
     box(u,4.1,2.4,0.12,blackMat,0,3.6,0.2);
     box(u,0.5,0.8,0.1,blackMat,0,2.8,0.2);
     led(u,4.8,0.05,0.05,0,1.72,0.22);
-    niche(u,{x:-3.6,y:1.7,w:2.4,h:6.0,d:1.1,code:'4511',shelves:4});
-    niche(u,{x: 3.6,y:1.7,w:2.4,h:6.0,d:1.1,code:'4511',shelves:4});
+    niche(u,{x:-3.6,y:1.7,w:2.4,h:6.0,d:1.1,code:c(3),shelves:4});
+    niche(u,{x: 3.6,y:1.7,w:2.4,h:6.0,d:1.1,code:c(3),shelves:4});
     led(u,9.6,0.05,0.05,0,7.8,0.08);
   }
 },
@@ -388,20 +392,21 @@ const AREAS = [
   ok:'Only 2 laminate colours used in the kitchen.',
   sw:[['Complete top: loft, uppers, tall crockery','3105'],['Complete bottom: drawers & doors','3186']],
   build(g){
+    const c=k=>getCode(this,k);
     const x0=-6.5, runW=9.8;
     // base
-    drawerStack(g,{x0,w:runW,d:2,n:3,code:'3186'});
+    drawerStack(g,{x0,w:runW,d:2,n:3,code:c(1)});
     box(g,runW+0.05,0.12,2.15,graniteMat,x0+runW/2,2.9,0);
     box(g,runW,2.0,0.05,splashMat,x0+runW/2,3.0,0);
     // uppers + loft
-    doorRow(g,{x0,y:5.0,w:runW,h:2.5,d:1.1,n:6,code:'3105'});
-    doorRow(g,{x0,y:7.5,w:runW,h:1.5,d:1.1,n:6,code:'3105'});
+    doorRow(g,{x0,y:5.0,w:runW,h:2.5,d:1.1,n:6,code:c(0)});
+    doorRow(g,{x0,y:7.5,w:runW,h:1.5,d:1.1,n:6,code:c(0)});
     led(g,runW-0.2,0.05,0.05,x0+runW/2,4.93,0.9);
     // tall crockery unit
     const tx=x0+runW+0.1, tw=2.6, tcx=tx+tw/2;
-    drawerStack(g,{x0:tx,w:tw,d:2,n:1,code:'3186'});
-    niche(g,{x:tcx,y:2.9,w:tw,h:4.6,d:2,code:'3105',shelves:3});
-    doorRow(g,{x0:tx,y:7.5,w:tw,h:1.5,d:1.1,n:2,code:'3105'});
+    drawerStack(g,{x0:tx,w:tw,d:2,n:1,code:c(1)});
+    niche(g,{x:tcx,y:2.9,w:tw,h:4.6,d:2,code:c(0),shelves:3});
+    doorRow(g,{x0:tx,y:7.5,w:tw,h:1.5,d:1.1,n:2,code:c(0)});
   }
 },
 {
@@ -410,7 +415,7 @@ const AREAS = [
   note:'Main shutters 4104 (Stone Beige); top loft and 12–15 in. handle-level band in 3124 (Chocolate) — matching Guest & Children\'s Bedroom layout.',
   ok:'Master 4104 off-cuts reused for Guest & Children highlighter bands.',
   sw:[['Main wardrobe shutters','4104'],['Top loft + handle band','3124']],
-  build(g){ wardrobe(g,{cx:0,w:9.5,shutter:'4104',loft:'3124',band:'3124',n:5,loftN:5}); }
+  build(g){ const c=k=>getCode(this,k); wardrobe(g,{cx:0,w:9.5,shutter:c(0),loft:c(1),band:c(1),n:5,loftN:5}); }
 },
 {
   id:'guest', name:'4. Guest Bedroom', W:10.75, D:12.25, H:10,
@@ -418,21 +423,15 @@ const AREAS = [
   note:'Main shutters 3184 (Sea Green); top loft and handle band 4104 (Stone Beige).',
   ok:'Highlighter switched from 4101 to 4104.',
   sw:[['Main shutters','3184'],['Top loft + handle band','4104']],
-  build(g){ wardrobe(g,{cx:0,w:7.5,shutter:'3184',loft:'4104',band:'4104',n:4,loftN:4}); }
+  build(g){ const c=k=>getCode(this,k); wardrobe(g,{cx:0,w:7.5,shutter:c(0),loft:c(1),band:c(1),n:4,loftN:4}); }
 },
 {
   id:'kids', name:'5. Children\'s Bedroom', W:10.5, D:12.25, H:10,
-  sub:'CH Bedroom 10\'6" × 12\'3" — wardrobe + study',
-  note:'Wardrobe shutters and study base 3180 (Mocha); top loft, handle band and upper study shelves 4104 (Stone Beige).',
+  sub:'CH Bedroom 10\'6" × 12\'3" — wardrobe + loft',
+  note:'Main shutters 3180 (Mocha); top loft and handle band 4104 (Stone Beige) — same layout as Guest Bedroom.',
   ok:'Standardised highlighter to 4104 for Guest & Children\'s Bedrooms (no separate 4101 sheet).',
-  sw:[['Wardrobe shutters & study base','3180'],['Top loft, handle band & study shelves','4104']],
-  build(g){
-    wardrobe(g,{cx:-2.4,w:5.2,shutter:'3180',loft:'4104',band:'4104',n:3,loftN:3});
-    doorRow(g,{x0:0.7,y:0,w:3.6,h:2.4,d:1.8,n:2,code:'3180',kind:'drawer'});
-    box(g,3.7,0.1,1.9,M('4104'),2.5,2.4,0);
-    niche(g,{x:2.5,y:4.6,w:3.6,h:3.2,d:0.9,code:'4104',shelves:2,withGlass:false});
-    led(g,3.4,0.04,0.04,2.5,4.55,0.6);
-  }
+  sw:[['Main shutters','3180'],['Top loft + handle band','4104']],
+  build(g){ const c=k=>getCode(this,k); wardrobe(g,{cx:0,w:7.5,shutter:c(0),loft:c(1),band:c(1),n:4,loftN:4}); }
 },
 {
   id:'pooja', name:'6. Pooja Room', W:6.5, D:5.5, H:9,
@@ -441,20 +440,21 @@ const AREAS = [
   ok:'Use "Pooja Doors" button in toolbar to toggle doors Open / Closed.',
   sw:[['Bottom 3-box base (L/R closed + mid drawer)','3105'],['Stepped shelves & backdrop','4511']],
   build(g){
+    const c=k=>getCode(this,k);
     // 1) Three-box base (w=5.2, x0=-2.6): Left closed box, Middle pulled drawer, Right closed box
-    doorRow(g,{x0:-2.6,y:0,w:1.65,h:2.2,d:1.5,n:1,code:'3105',kind:'door'});
+    doorRow(g,{x0:-2.6,y:0,w:1.65,h:2.2,d:1.5,n:1,code:c(0),kind:'door'});
     // Middle bay: lower closed drawer + upper pulled-out drawer
-    doorRow(g,{x0:-0.9,y:0,w:1.8,h:1.12,d:1.5,n:1,code:'3105',kind:'drawer'});
+    doorRow(g,{x0:-0.9,y:0,w:1.8,h:1.12,d:1.5,n:1,code:c(0),kind:'drawer'});
     const pullZ = 0.58;
     box(g,1.76,1.02,1.44,linerMat,0,1.15,pullZ);
-    box(g,1.76,1.02,0.06,M('3105'),0,1.15,1.44+pullZ);
+    box(g,1.76,1.02,0.06,M(c(0)),0,1.15,1.44+pullZ);
     box(g,0.6,0.04,0.05,brass,0,1.64,1.5+pullZ);
-    doorRow(g,{x0:0.95,y:0,w:1.65,h:2.2,d:1.5,n:1,code:'3105',kind:'door'});
+    doorRow(g,{x0:0.95,y:0,w:1.65,h:2.2,d:1.5,n:1,code:c(0),kind:'door'});
     // Black Granite top slab on bottom boxes
     box(g,5.34,0.10,1.62,graniteMat,0,2.2,0);
 
     // 2) Upper mandir backdrop (4511) & brass framing
-    box(g,5.2,5.65,0.12,M('4511'),0,2.3,0);
+    box(g,5.2,5.65,0.12,M(c(1)),0,2.3,0);
     box(g,0.08,5.65,0.95,brass,-2.64,2.3,0);
     box(g,0.08,5.65,0.95,brass,2.64,2.3,0);
     box(g,0.06,5.65,0.9,brass,-1.26,2.3,0);
@@ -471,20 +471,20 @@ const AREAS = [
     leftSteps.forEach((y,idx)=>{
       const stepW = (idx%2===0) ? 1.24 : 0.85;
       const stepX = (idx%2===0) ? -1.94 : -2.14;
-      box(g,stepW,0.07,0.82,M('4511'),stepX,y,0.12);
+      box(g,stepW,0.07,0.82,M(c(1)),stepX,y,0.12);
       box(g,stepW,0.02,0.82,brass,stepX,y-0.01,0.12);
       led(g,stepW-0.1,0.03,0.03,stepX,y-0.04,0.75,false);
     });
     rightSteps.forEach((y,idx)=>{
       const stepW = (idx%2===0) ? 0.85 : 1.24;
       const stepX = (idx%2===0) ? 2.14 : 1.94;
-      box(g,stepW,0.07,0.82,M('4511'),stepX,y,0.12);
+      box(g,stepW,0.07,0.82,M(c(1)),stepX,y,0.12);
       box(g,stepW,0.02,0.82,brass,stepX,y-0.01,0.12);
       led(g,stepW-0.1,0.03,0.03,stepX,y-0.04,0.75,false);
     });
 
     // Canopy
-    box(g,5.36,0.4,1.0,M('4511'),0,7.95,0);
+    box(g,5.36,0.4,1.0,M(c(1)),0,7.95,0);
     box(g,5.36,0.06,1.0,brass,0,7.9,0);
     led(g,4.8,0.04,0.04,0,7.85,0.85,true);
 
@@ -521,8 +521,9 @@ const AREAS = [
   ok:'Minimal wall-mounted layout with warm LED under the 4511 horizontal bar.',
   sw:[['Horizontal bar','4511']],
   build(g){
+    const c=k=>getCode(this,k);
     // Slim horizontal bar in 4511 HGLS — Crack Wood just below mirror & photos
-    box(g,6.8,0.22,0.38,M('4511'),0,3.85,0);
+    box(g,6.8,0.22,0.38,M(c(0)),0,3.85,0);
     box(g,6.84,0.03,0.40,brass,0,3.83,0);
     led(g,6.6,0.03,0.03,0,3.80,0.28,true);
 
@@ -555,6 +556,7 @@ const AREAS = [
   ok:'Left & Right match height (4\'3"); Middle steps down by 1 box size; steel legs lift unit off the floor.',
   sw:[['Shoe stand & gas cylinder cabinet','3105']],
   build(g){
+    const c=k=>getCode(this,k);
     const d = 1.3;
     const legH = 0.35;
     const darkBack = new THREE.MeshStandardMaterial({color:'#181614',roughness:0.9});
@@ -569,26 +571,26 @@ const AREAS = [
     });
 
     // Single open row at bottom (NO shelf in between, NO partition) under Left + Middle ONLY (x = -3.3 to +1.15)
-    box(g,4.45,0.07,d,M('3105'),-1.075,legH,0); // bottom floor of open row
+    box(g,4.45,0.07,d,M(c(0)),-1.075,legH,0); // bottom floor of open row
     box(g,4.45,0.80,0.06,darkBack,-1.075,legH+0.07,0); // back
-    box(g,0.08,0.80,d,M('3105'),-3.26,legH+0.07,0); // left side
-    box(g,0.08,0.80,d,M('3105'),1.11,legH+0.07,0); // right side closing open row before gas cylinder box
+    box(g,0.08,0.80,d,M(c(0)),-3.26,legH+0.07,0); // left side
+    box(g,0.08,0.80,d,M(c(0)),1.11,legH+0.07,0); // right side closing open row before gas cylinder box
     led(g,4.2,0.03,0.03,-1.075,legH+0.82,d-0.15,false);
-    box(g,4.45,0.07,d,M('3105'),-1.075,legH+0.87,0); // deck above single open row (top at 1.29)
+    box(g,4.45,0.07,d,M(c(0)),-1.075,legH+0.87,0); // deck above single open row (top at 1.29)
 
     const topDeckY = legH + 0.94; // 1.29
 
     // Left side: 4 stacked boxes (y = 1.29 to 5.09) + Black Granite top
-    drawerStack(g,{x0:-3.3,w:2.12,d,n:1,code:'3105',tiers:[0.95,0.95,0.95,0.95],y:topDeckY});
+    drawerStack(g,{x0:-3.3,w:2.12,d,n:1,code:c(0),tiers:[0.95,0.95,0.95,0.95],y:topDeckY});
     box(g,2.20,0.10,d+0.08,graniteMat,-2.24,topDeckY+3.80,0);
 
     // Middle section: 1 box lower (3 boxes high, y = 1.29 to 4.14) + Black Granite top
-    drawerStack(g,{x0:-1.13,w:2.26,d,n:1,code:'3105',tiers:[0.95,0.95,0.95],y:topDeckY});
+    drawerStack(g,{x0:-1.13,w:2.26,d,n:1,code:c(0),tiers:[0.95,0.95,0.95],y:topDeckY});
     box(g,2.30,0.10,d+0.08,graniteMat,0,topDeckY+2.85,0);
 
     // Right side: Gas Cylinder cabinet (NO open bottom row — goes from legH=0.35 all the way to 5.09) + Black Granite top
     const gasH = (topDeckY + 3.80) - legH; // 4.74 ft
-    doorRow(g,{x0:1.18,y:legH,w:2.12,h:gasH,d,n:1,code:'3105',kind:'door'});
+    doorRow(g,{x0:1.18,y:legH,w:2.12,h:gasH,d,n:1,code:c(0),kind:'door'});
     for(let sy=legH+0.55; sy<=topDeckY+3.35; sy+=0.34){
       box(g,1.5,0.04,0.03,darkBack,2.24,sy,d+0.01);
     }
@@ -599,6 +601,8 @@ const AREAS = [
 
 /* ---------- build / switch ---------- */
 let current = 0, tween = null, poojaDoorState = null;
+const shadeOverrides = {};
+function getCode(a, idx){ return shadeOverrides[a.id+':'+idx] || a.sw[idx][1]; }
 
 function clearRoom(){
   if(!roomGroup) return;
@@ -621,7 +625,7 @@ function goView(name,instant=false){
   if(instant){ camera.position.copy(v.pos); controls.target.copy(v.tgt); controls.update(); return; }
   tween={t:0,fp:camera.position.clone(),ft:controls.target.clone(),tp:v.pos,tt:v.tgt};
 }
-function loadRoom(i){
+function loadRoom(i, keepCamera=false){
   current=i; clearRoom();
   const a=AREAS[i];
   roomGroup=new THREE.Group();
@@ -630,7 +634,7 @@ function loadRoom(i){
   scene.add(roomGroup);
   applyGloss(); applyLed(); applyWalls();
   controls.maxDistance = Math.max(a.W,a.D,a.H)*4;
-  goView('left',true);
+  if(!keepCamera) goView('left',true);
   const bPD=document.getElementById('bPoojaDoor');
   if(a.id==='pooja' && poojaDoorState){
     bPD.style.display='';
@@ -643,11 +647,31 @@ function loadRoom(i){
   document.getElementById('aSub').textContent=a.sub;
   document.getElementById('aNote').textContent=a.note;
   document.getElementById('aOk').textContent=a.ok;
-  document.getElementById('aSw').innerHTML=a.sw.map(([part,code])=>{
-    const s=SHADES[code];
-    const bg = s.img ? `background:${s.color} url(${s.img}) center/cover` : `background:${s.color}`;
-    return `<div class="sw"><div class="chip" style="${bg}"></div><div><div style="color:#6b665e">${part}</div><b>${code} HGLS — ${s.name}</b><div style="color:#8a847a">${s.color}</div></div></div>`;
-  }).join('');
+  const hasOverride = a.sw.some((_,idx)=>shadeOverrides[a.id+':'+idx]);
+  const opts = Object.entries(SHADES).map(([k,v])=>`<option value="${k}">${k} HGLS — ${v.name}</option>`).join('');
+  document.getElementById('aSw').innerHTML =
+    (hasOverride ? `<button class="resetBtn" id="bResetSw">↺ Reset to Finalized Colors</button>` : '') +
+    a.sw.map(([part,defCode],idx)=>{
+      const code = getCode(a, idx);
+      const s = SHADES[code];
+      const bg = s.img ? `background:${s.color} url(${s.img}) center/cover` : `background:${s.color}`;
+      const isDef = code===defCode;
+      return `<div class="sw"><div class="chip" style="${bg}"></div><div style="flex:1;min-width:0"><div style="color:#6b665e">${part}${isDef?' <span style="color:#0f5132">(Finalized)</span>':' <span style="color:#b45309">(Preview)</span>'}</div><select class="swSel" data-idx="${idx}">${opts}</select><div style="color:#8a847a;margin-top:2px">${s.color}</div></div></div>`;
+    }).join('');
+  document.querySelectorAll('.swSel').forEach(sel=>{
+    const idx = +sel.dataset.idx;
+    sel.value = getCode(a, idx);
+    sel.onchange = e => {
+      if(e.target.value === a.sw[idx][1]) delete shadeOverrides[a.id+':'+idx];
+      else shadeOverrides[a.id+':'+idx] = e.target.value;
+      loadRoom(i, true);
+    };
+  });
+  const rb = document.getElementById('bResetSw');
+  if(rb) rb.onclick = () => {
+    a.sw.forEach((_,idx)=>delete shadeOverrides[a.id+':'+idx]);
+    loadRoom(i, true);
+  };
 }
 function applyLed(){
   ledMats.forEach(m=>m.emissiveIntensity = ledOn?2.4:0);
