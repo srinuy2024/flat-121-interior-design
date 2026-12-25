@@ -516,81 +516,83 @@ const AREAS = [
 },
 {
   id:'corridor', name:'7. Corridor / Entrance', W:8, D:4, H:9,
-  sub:'Connecting corridor — 4511 bottom stand + horizontal bar + circle mirror + kids photos',
-  note:'Bottom stand in 4511 (Crack Wood) with Black Granite top; above it, a horizontal 4511 (Crack Wood) backing bar with a brass-framed circle mirror in the center and framed kids\' photos on left and right.',
-  ok:'Warm LED backlight behind the 4511 horizontal bar and center mirror.',
-  sw:[['Bottom stand & horizontal bar','4511']],
+  sub:'Connecting corridor — slim 4511 horizontal bar below circle mirror & kids photos',
+  note:'No floor stand (narrow corridor). Only a slim 4511 (Crack Wood) horizontal bar/ledge just below the center circle mirror and left/right kids\' photos.',
+  ok:'Minimal wall-mounted layout with warm LED under the 4511 horizontal bar.',
+  sw:[['Horizontal bar','4511']],
   build(g){
-    // Bottom stand in 4511 HGLS — Crack Wood + Black Granite top
-    doorRow(g,{x0:-3.3,y:0,w:6.6,h:2.4,d:1.15,n:4,code:'4511',kind:'drawer'});
-    box(g,6.74,0.09,1.22,graniteMat,0,2.4,0);
+    // Slim horizontal bar in 4511 HGLS — Crack Wood just below mirror & photos
+    box(g,6.8,0.22,0.38,M('4511'),0,3.85,0);
+    box(g,6.84,0.03,0.40,brass,0,3.83,0);
+    led(g,6.6,0.03,0.03,0,3.80,0.28,true);
 
-    // Horizontal bar in 4511 HGLS — Crack Wood (backing for mirror & photos)
-    box(g,7.4,2.6,0.14,M('4511'),0,3.8,0);
-    box(g,7.44,0.05,0.16,brass,0,3.78,0);
-    box(g,7.44,0.05,0.16,brass,0,6.38,0);
-    led(g,7.2,0.04,0.04,0,3.73,0.1,true);
-    led(g,7.2,0.04,0.04,0,6.43,0.1,false);
-
-    // Center Circle Mirror with brass frame & halo
+    // Center Circle Mirror directly on wall above the horizontal bar
     const mirrorGeo = new THREE.CylinderGeometry(1.0,1.0,0.05,48);
     const mirrorMat = new THREE.MeshPhysicalMaterial({color:'#dce6ec',metalness:0.95,roughness:0.05,clearcoat:1});
     const frameGeo = new THREE.CylinderGeometry(1.07,1.07,0.04,48);
     const frameMesh = new THREE.Mesh(frameGeo,brass);
-    frameMesh.rotation.x=Math.PI/2; frameMesh.position.set(0,5.1,0.16); g.add(frameMesh);
+    frameMesh.rotation.x=Math.PI/2; frameMesh.position.set(0,5.2,0.03); g.add(frameMesh);
     const mirrorMesh = new THREE.Mesh(mirrorGeo,mirrorMat);
-    mirrorMesh.rotation.x=Math.PI/2; mirrorMesh.position.set(0,5.1,0.175); g.add(mirrorMesh);
+    mirrorMesh.rotation.x=Math.PI/2; mirrorMesh.position.set(0,5.2,0.045); g.add(mirrorMesh);
 
-    // Left & Right Kids Photos
-    [-2.35, 2.35].forEach((px,idx)=>{
-      box(g,1.34,1.64,0.05,brass,px,4.28,0.14);
-      box(g,1.24,1.54,0.04,linerMat,px,4.33,0.16);
+    // Left & Right Kids Photos directly on wall above the horizontal bar
+    [-2.25, 2.25].forEach((px,idx)=>{
+      box(g,1.34,1.64,0.05,brass,px,4.38,0.01);
+      box(g,1.24,1.54,0.04,linerMat,px,4.43,0.03);
       const pm = new THREE.Mesh(
         new THREE.PlaneGeometry(1.08,1.36),
         new THREE.MeshStandardMaterial({map:kidsPhotoTex(idx),roughness:0.35})
       );
-      pm.position.set(px,5.1,0.205);
+      pm.position.set(px,5.2,0.075);
       g.add(pm);
     });
   }
 },
 {
   id:'shoe', name:'8. Shoe Stand', W:8, D:4, H:9,
-  sub:'Shoe stand — 2 open bottom rows + 3-box left, lower middle, right unit + black granite top',
-  note:'Open 2-row shoe shelf at the bottom; Left (3 boxes) and Right (ventilated tall cabinet) at the same height; Middle section 1 box lower; Black Granite countertops across all three tops.',
-  ok:'Left and Right units match height (4\'3"); Middle steps down by 1 box size (3\'3").',
-  sw:[['Shoe stand body & open rows','3105']],
+  sub:'Shoe stand — steel legs + single open row (left & middle) + gas cylinder cabinet (right) + black granite',
+  note:'Raised on stainless steel legs; single open row at the bottom (no middle shelf) under Left & Middle only; Right side is a full-height closed Gas Cylinder cabinet (no open bottom); Left & Right match height with Middle 1 box lower; Black Granite on all three tops.',
+  ok:'Left & Right match height (4\'3"); Middle steps down by 1 box size; steel legs lift unit off the floor.',
+  sw:[['Shoe stand & gas cylinder cabinet','3105']],
   build(g){
     const d = 1.3;
+    const legH = 0.35;
     const darkBack = new THREE.MeshStandardMaterial({color:'#181614',roughness:0.9});
-    // Bottom plinth + 2 open shoe rows (y = 0.08 to 1.15) across full width 6.6
-    box(g,6.6,0.08,d-0.06,M('3105'),0,0,0);
-    box(g,6.6,1.07,0.06,darkBack,0,0.08,0);
-    box(g,0.08,1.07,d,M('3105'),-3.26,0.08,0);
-    box(g,0.08,1.07,d,M('3105'),3.26,0.08,0);
-    box(g,0.06,1.07,d,M('3105'),-1.15,0.08,0);
-    box(g,0.06,1.07,d,M('3105'),1.15,0.08,0);
-    // Mid open shelf dividing the 2 bottom rows
-    box(g,6.52,0.06,d-0.04,M('3105'),0,0.58,0.02);
-    led(g,6.2,0.03,0.03,0,0.54,d-0.15,false);
-    // Base deck above open 2-row shoe section
-    box(g,6.6,0.07,d,M('3105'),0,1.15,0);
+    const steelMat = new THREE.MeshStandardMaterial({color:'#c8cdd2',metalness:0.9,roughness:0.25});
 
-    // Left side: 3 stacked boxes (same height as Right, y = 1.22 to 4.28)
-    drawerStack(g,{x0:-3.3,w:2.12,d,n:1,code:'3105',tiers:[1.02,1.02,1.02],y:1.22});
-    box(g,2.20,0.10,d+0.08,graniteMat,-2.24,4.28,0);
+    // Steel support legs on the ground (y = 0 to legH)
+    [-3.18, -1.15, 1.15, 3.18].forEach(lx=>{
+      [0.14, d-0.14].forEach(lz=>{
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,legH,16),steelMat);
+        leg.position.set(lx,legH/2,lz); leg.castShadow=true; g.add(leg);
+      });
+    });
 
-    // Middle section: 1 box lower (2 boxes high, y = 1.22 to 3.26) + Black Granite top
-    drawerStack(g,{x0:-1.13,w:2.26,d,n:1,code:'3105',tiers:[1.02,1.02],y:1.22});
-    box(g,2.30,0.10,d+0.08,graniteMat,0,3.26,0);
+    // Single open row at bottom (NO shelf in between) under Left + Middle ONLY (x = -3.3 to +1.15)
+    box(g,4.45,0.07,d,M('3105'),-1.075,legH,0); // bottom floor of open row
+    box(g,4.45,0.80,0.06,darkBack,-1.075,legH+0.07,0); // back
+    box(g,0.08,0.80,d,M('3105'),-3.26,legH+0.07,0); // left side
+    box(g,0.06,0.80,d,M('3105'),-1.15,legH+0.07,0); // mid divider
+    led(g,4.2,0.03,0.03,-1.075,legH+0.82,d-0.15,false);
+    box(g,4.45,0.07,d,M('3105'),-1.075,legH+0.87,0); // deck above single open row (top at 1.29)
 
-    // Right side: same height as Left (y = 1.22 to 4.28) with ventilated shutter + Black Granite top
-    doorRow(g,{x0:1.18,y:1.22,w:2.12,h:3.06,d,n:1,code:'3105',kind:'door'});
-    // Ventilation slats detail on right unit
-    for(let sy=1.6; sy<=3.8; sy+=0.32){
+    const topDeckY = legH + 0.94; // 1.29
+
+    // Left side: 3 stacked boxes (y = 1.29 to 4.35) + Black Granite top
+    drawerStack(g,{x0:-3.3,w:2.12,d,n:1,code:'3105',tiers:[1.02,1.02,1.02],y:topDeckY});
+    box(g,2.20,0.10,d+0.08,graniteMat,-2.24,topDeckY+3.06,0);
+
+    // Middle section: 1 box lower (2 boxes high, y = 1.29 to 3.33) + Black Granite top
+    drawerStack(g,{x0:-1.13,w:2.26,d,n:1,code:'3105',tiers:[1.02,1.02],y:topDeckY});
+    box(g,2.30,0.10,d+0.08,graniteMat,0,topDeckY+2.04,0);
+
+    // Right side: Gas Cylinder cabinet (NO open bottom row — goes from legH=0.35 all the way to 4.35) + Black Granite top
+    const gasH = (topDeckY + 3.06) - legH; // 4.00 ft
+    doorRow(g,{x0:1.18,y:legH,w:2.12,h:gasH,d,n:1,code:'3105',kind:'door'});
+    for(let sy=legH+0.55; sy<=topDeckY+2.6; sy+=0.34){
       box(g,1.5,0.04,0.03,darkBack,2.24,sy,d+0.01);
     }
-    box(g,2.20,0.10,d+0.08,graniteMat,2.24,4.28,0);
+    box(g,2.20,0.10,d+0.08,graniteMat,2.24,topDeckY+3.06,0);
   }
 }
 ];
