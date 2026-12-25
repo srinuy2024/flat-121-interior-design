@@ -178,6 +178,34 @@ function imgTex(url){
   tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = (url===MARBLE_IMG?THREE.MirroredRepeatWrapping:THREE.RepeatWrapping); tx.anisotropy = 8;
   return texCache[url] = tx;
 }
+function kidsPhotoTex(variant=0){
+  const key='kidsPhoto_'+variant;
+  if(texCache[key]) return texCache[key];
+  const c=document.createElement('canvas'); c.width=256; c.height=320;
+  const x=c.getContext('2d');
+  // soft mat background
+  x.fillStyle = variant===0 ? '#e8eef5' : '#f5ece4';
+  x.fillRect(0,0,256,320);
+  // subtle backdrop hill/sky
+  const g=x.createLinearGradient(0,0,0,320);
+  g.addColorStop(0, variant===0 ? '#cfe2f3' : '#fae3d2');
+  g.addColorStop(1, variant===0 ? '#eef4fa' : '#fdf6ef');
+  x.fillStyle=g; x.fillRect(16,16,224,288);
+  // stylized smiling kid silhouette/portrait
+  x.fillStyle = variant===0 ? '#4a76a8' : '#c86d51';
+  x.beginPath(); x.arc(128,270,68,Math.PI,0); x.fill(); // shoulders
+  x.fillStyle='#f2c6a0';
+  x.beginPath(); x.arc(128,150,42,0,Math.PI*2); x.fill(); // face
+  x.fillStyle='#2c221e';
+  x.beginPath(); x.arc(128,136,44,Math.PI*0.95,Math.PI*2.05); x.fill(); // hair
+  x.fillStyle='#222';
+  x.beginPath(); x.arc(114,150,3.5,0,Math.PI*2); x.arc(142,150,3.5,0,Math.PI*2); x.fill(); // eyes
+  x.strokeStyle='#a35244'; x.lineWidth=3; x.lineCap='round';
+  x.beginPath(); x.arc(128,158,13,0.2,Math.PI-0.2); x.stroke(); // smile
+  const tx=new THREE.CanvasTexture(c);
+  tx.colorSpace=THREE.SRGBColorSpace;
+  return texCache[key]=tx;
+}
 function plainImgTex(url, u0=0, u1=1, v0=0, v1=1){
   const key = `${url}|${u0}|${u1}|${v0}|${v1}`;
   if(texCache[key]) return texCache[key];
@@ -488,17 +516,77 @@ const AREAS = [
 },
 {
   id:'corridor', name:'7. Corridor / Entrance', W:8, D:4, H:9,
-  sub:'Connecting corridor — shoe rack, upper storage, accent',
-  note:'Built from existing sheet off-cuts: 4104 upper storage, 3105 shoe-rack base, 4511 vertical accent. No extra sheets needed.',
-  ok:'Continuity area (not itemised in v5 sheet).',
-  sw:[['Upper storage','4104'],['Shoe rack / utility base','3105'],['Vertical accent panel','4511']],
+  sub:'Connecting corridor — 4511 horizontal bar + circle mirror + kids photos',
+  note:'Horizontal feature bar in 4511 (Crack Wood) with a backlit brass-framed circle mirror in the center and framed kids\' photos on the left and right.',
+  ok:'Warm LED backlight behind the 4511 horizontal bar and center mirror.',
+  sw:[['Horizontal bar','4511']],
   build(g){
-    doorRow(g,{x0:-4,y:0,w:5.4,h:3,d:1.1,n:3,code:'3105',kind:'drawer'});
-    box(g,5.5,0.08,1.15,M('3105'),-1.3,3.0,0);
-    doorRow(g,{x0:-4,y:5,w:5.4,h:3.8,d:1.0,n:3,code:'4104'});
-    led(g,5.2,0.04,0.04,-1.3,4.93,0.8);
-    box(g,1.6,8.8,0.15,M('4511'),2.4,0,0);
-    led(g,0.04,8.2,0.04,1.55,0.3,0.2);
+    // Horizontal bar in 4511 HGLS — Crack Wood
+    box(g,7.4,2.6,0.14,M('4511'),0,3.8,0);
+    box(g,7.44,0.05,0.16,brass,0,3.78,0);
+    box(g,7.44,0.05,0.16,brass,0,6.38,0);
+    led(g,7.2,0.04,0.04,0,3.73,0.1,true);
+    led(g,7.2,0.04,0.04,0,6.43,0.1,false);
+
+    // Center Circle Mirror with brass frame & halo
+    const mirrorGeo = new THREE.CylinderGeometry(1.0,1.0,0.05,48);
+    const mirrorMat = new THREE.MeshPhysicalMaterial({color:'#dce6ec',metalness:0.95,roughness:0.05,clearcoat:1});
+    const frameGeo = new THREE.CylinderGeometry(1.07,1.07,0.04,48);
+    const frameMesh = new THREE.Mesh(frameGeo,brass);
+    frameMesh.rotation.x=Math.PI/2; frameMesh.position.set(0,5.1,0.16); g.add(frameMesh);
+    const mirrorMesh = new THREE.Mesh(mirrorGeo,mirrorMat);
+    mirrorMesh.rotation.x=Math.PI/2; mirrorMesh.position.set(0,5.1,0.175); g.add(mirrorMesh);
+
+    // Left & Right Kids Photos
+    [-2.35, 2.35].forEach((px,idx)=>{
+      box(g,1.34,1.64,0.05,brass,px,4.28,0.14);
+      box(g,1.24,1.54,0.04,linerMat,px,4.33,0.16);
+      const pm = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.08,1.36),
+        new THREE.MeshStandardMaterial({map:kidsPhotoTex(idx),roughness:0.35})
+      );
+      pm.position.set(px,5.1,0.205);
+      g.add(pm);
+    });
+  }
+},
+{
+  id:'shoe', name:'8. Shoe Stand', W:8, D:4, H:9,
+  sub:'Shoe stand — 2 open bottom rows + 3-box left, lower middle, right unit + black granite top',
+  note:'Open 2-row shoe shelf at the bottom; Left (3 boxes) and Right (ventilated tall cabinet) at the same height; Middle section 1 box lower; Black Granite countertops across all three tops.',
+  ok:'Left and Right units match height (4\'3"); Middle steps down by 1 box size (3\'3").',
+  sw:[['Shoe stand body & open rows','3105']],
+  build(g){
+    const d = 1.3;
+    const darkBack = new THREE.MeshStandardMaterial({color:'#181614',roughness:0.9});
+    // Bottom plinth + 2 open shoe rows (y = 0.08 to 1.15) across full width 6.6
+    box(g,6.6,0.08,d-0.06,M('3105'),0,0,0);
+    box(g,6.6,1.07,0.06,darkBack,0,0.08,0);
+    box(g,0.08,1.07,d,M('3105'),-3.26,0.08,0);
+    box(g,0.08,1.07,d,M('3105'),3.26,0.08,0);
+    box(g,0.06,1.07,d,M('3105'),-1.15,0.08,0);
+    box(g,0.06,1.07,d,M('3105'),1.15,0.08,0);
+    // Mid open shelf dividing the 2 bottom rows
+    box(g,6.52,0.06,d-0.04,M('3105'),0,0.58,0.02);
+    led(g,6.2,0.03,0.03,0,0.54,d-0.15,false);
+    // Base deck above open 2-row shoe section
+    box(g,6.6,0.07,d,M('3105'),0,1.15,0);
+
+    // Left side: 3 stacked boxes (same height as Right, y = 1.22 to 4.28)
+    drawerStack(g,{x0:-3.3,w:2.12,d,n:1,code:'3105',tiers:[1.02,1.02,1.02],y:1.22});
+    box(g,2.20,0.10,d+0.08,graniteMat,-2.24,4.28,0);
+
+    // Middle section: 1 box lower (2 boxes high, y = 1.22 to 3.26) + Black Granite top
+    drawerStack(g,{x0:-1.13,w:2.26,d,n:1,code:'3105',tiers:[1.02,1.02],y:1.22});
+    box(g,2.30,0.10,d+0.08,graniteMat,0,3.26,0);
+
+    // Right side: same height as Left (y = 1.22 to 4.28) with ventilated shutter + Black Granite top
+    doorRow(g,{x0:1.18,y:1.22,w:2.12,h:3.06,d,n:1,code:'3105',kind:'door'});
+    // Ventilation slats detail on right unit
+    for(let sy=1.6; sy<=3.8; sy+=0.32){
+      box(g,1.5,0.04,0.03,darkBack,2.24,sy,d+0.01);
+    }
+    box(g,2.20,0.10,d+0.08,graniteMat,2.24,4.28,0);
   }
 }
 ];
