@@ -568,11 +568,11 @@ const AREAS = [
       });
     });
 
-    // Single open row at bottom (NO shelf in between) under Left + Middle ONLY (x = -3.3 to +1.15)
+    // Single open row at bottom (NO shelf in between, NO partition) under Left + Middle ONLY (x = -3.3 to +1.15)
     box(g,4.45,0.07,d,M('3105'),-1.075,legH,0); // bottom floor of open row
     box(g,4.45,0.80,0.06,darkBack,-1.075,legH+0.07,0); // back
     box(g,0.08,0.80,d,M('3105'),-3.26,legH+0.07,0); // left side
-    box(g,0.06,0.80,d,M('3105'),-1.15,legH+0.07,0); // mid divider
+    box(g,0.08,0.80,d,M('3105'),1.11,legH+0.07,0); // right side closing open row before gas cylinder box
     led(g,4.2,0.03,0.03,-1.075,legH+0.82,d-0.15,false);
     box(g,4.45,0.07,d,M('3105'),-1.075,legH+0.87,0); // deck above single open row (top at 1.29)
 
