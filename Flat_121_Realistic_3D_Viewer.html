@@ -516,16 +516,16 @@ const AREAS = [
 },
 {
   id:'corridor', name:'7. Corridor / Entrance', W:8, D:4, H:9,
-  sub:'Connecting corridor — bottom stand + 4511 horizontal bar + circle mirror + kids photos',
-  note:'Bottom stand only (no upper cabinets) in 3105 with Black Granite top; above it, a horizontal feature bar in 4511 (Crack Wood) with a brass-framed circle mirror in the center and framed kids\' photos on left and right.',
+  sub:'Connecting corridor — 4511 bottom stand + horizontal bar + circle mirror + kids photos',
+  note:'Bottom stand in 4511 (Crack Wood) with Black Granite top; above it, a horizontal 4511 (Crack Wood) backing bar with a brass-framed circle mirror in the center and framed kids\' photos on left and right.',
   ok:'Warm LED backlight behind the 4511 horizontal bar and center mirror.',
-  sw:[['Bottom stand','3105'],['Horizontal bar','4511']],
+  sw:[['Bottom stand & horizontal bar','4511']],
   build(g){
-    // Bottom stand only (no upper storage)
-    doorRow(g,{x0:-3.3,y:0,w:6.6,h:2.4,d:1.15,n:4,code:'3105',kind:'drawer'});
+    // Bottom stand in 4511 HGLS — Crack Wood + Black Granite top
+    doorRow(g,{x0:-3.3,y:0,w:6.6,h:2.4,d:1.15,n:4,code:'4511',kind:'drawer'});
     box(g,6.74,0.09,1.22,graniteMat,0,2.4,0);
 
-    // Horizontal bar in 4511 HGLS — Crack Wood
+    // Horizontal bar in 4511 HGLS — Crack Wood (backing for mirror & photos)
     box(g,7.4,2.6,0.14,M('4511'),0,3.8,0);
     box(g,7.44,0.05,0.16,brass,0,3.78,0);
     box(g,7.44,0.05,0.16,brass,0,6.38,0);
