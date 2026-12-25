@@ -578,21 +578,21 @@ const AREAS = [
 
     const topDeckY = legH + 0.94; // 1.29
 
-    // Left side: 3 stacked boxes (y = 1.29 to 4.35) + Black Granite top
-    drawerStack(g,{x0:-3.3,w:2.12,d,n:1,code:'3105',tiers:[1.02,1.02,1.02],y:topDeckY});
-    box(g,2.20,0.10,d+0.08,graniteMat,-2.24,topDeckY+3.06,0);
+    // Left side: 4 stacked boxes (y = 1.29 to 5.09) + Black Granite top
+    drawerStack(g,{x0:-3.3,w:2.12,d,n:1,code:'3105',tiers:[0.95,0.95,0.95,0.95],y:topDeckY});
+    box(g,2.20,0.10,d+0.08,graniteMat,-2.24,topDeckY+3.80,0);
 
-    // Middle section: 1 box lower (2 boxes high, y = 1.29 to 3.33) + Black Granite top
-    drawerStack(g,{x0:-1.13,w:2.26,d,n:1,code:'3105',tiers:[1.02,1.02],y:topDeckY});
-    box(g,2.30,0.10,d+0.08,graniteMat,0,topDeckY+2.04,0);
+    // Middle section: 1 box lower (3 boxes high, y = 1.29 to 4.14) + Black Granite top
+    drawerStack(g,{x0:-1.13,w:2.26,d,n:1,code:'3105',tiers:[0.95,0.95,0.95],y:topDeckY});
+    box(g,2.30,0.10,d+0.08,graniteMat,0,topDeckY+2.85,0);
 
-    // Right side: Gas Cylinder cabinet (NO open bottom row — goes from legH=0.35 all the way to 4.35) + Black Granite top
-    const gasH = (topDeckY + 3.06) - legH; // 4.00 ft
+    // Right side: Gas Cylinder cabinet (NO open bottom row — goes from legH=0.35 all the way to 5.09) + Black Granite top
+    const gasH = (topDeckY + 3.80) - legH; // 4.74 ft
     doorRow(g,{x0:1.18,y:legH,w:2.12,h:gasH,d,n:1,code:'3105',kind:'door'});
-    for(let sy=legH+0.55; sy<=topDeckY+2.6; sy+=0.34){
+    for(let sy=legH+0.55; sy<=topDeckY+3.35; sy+=0.34){
       box(g,1.5,0.04,0.03,darkBack,2.24,sy,d+0.01);
     }
-    box(g,2.20,0.10,d+0.08,graniteMat,2.24,topDeckY+3.06,0);
+    box(g,2.20,0.10,d+0.08,graniteMat,2.24,topDeckY+3.80,0);
   }
 }
 ];
