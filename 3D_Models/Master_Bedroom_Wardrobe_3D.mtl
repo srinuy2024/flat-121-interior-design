@@ -1,0 +1,15 @@
+newmtl plinth
+Kd 0.82 0.8 0.76
+
+newmtl fluted_clam
+Kd 0.9 0.9 0.88
+map_Kd ../swatches/701_HFT_Clam_Chowder.jpg
+
+newmtl pure_white
+Kd 0.96 0.96 0.95
+map_Kd ../swatches/121_XMT_Pure_White.jpg
+
+newmtl greige
+Kd 0.78 0.76 0.72
+map_Kd ../swatches/114_XMT_Greige.jpg
+

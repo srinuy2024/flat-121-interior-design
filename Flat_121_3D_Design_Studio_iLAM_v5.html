@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flat 121 — Airolam iLAM 1.0 mm HGLS 3D Design Studio (Final v5)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .scene-3d { perspective: 1200px; perspective-origin: 50% 46%; }
+    .stage-3d { transform-style: preserve-3d; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    .hgls-sheen {
+      background: linear-gradient(125deg,
+        rgba(255,255,255,0.42) 0%,
+        rgba(255,255,255,0.10) 24%,
+        rgba(255,255,255,0.02) 48%,
+        rgba(255,255,255,0.22) 66%,
+        rgba(255,255,255,0.04) 100%);
+      pointer-events: none;
+    }
+    .glass-sheen {
+      background: linear-gradient(135deg,
+        rgba(255,255,255,0.45) 0%,
+        rgba(255,255,255,0.08) 42%,
+        rgba(255,255,255,0.26) 68%,
+        rgba(255,255,255,0.06) 100%);
+      pointer-events: none;
+    }
+    .led-glow-bar { box-shadow: 0 0 10px 2px rgba(255, 212, 120, 0.88), 0 0 24px 5px rgba(255, 198, 92, 0.45); }
+    .led-wash { background: radial-gradient(circle at 50% 45%, rgba(255, 224, 150, 0.34), rgba(255, 214, 130, 0.06) 72%); pointer-events: none; }
+    .pista-floor {
+      background-color: #d7e0cf;
+      background-image:
+        linear-gradient(to right, rgba(95, 112, 88, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(95, 112, 88, 0.14) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+    .tex-14589 {
+      background-color: #c5c9cd;
+      background-image:
+        linear-gradient(112deg, rgba(255,255,255,0.38) 0%, transparent 45%, rgba(90,96,104,0.18) 65%, transparent 100%),
+        repeating-linear-gradient(160deg, rgba(110,116,124,0.12) 0px, rgba(110,116,124,0.12) 2px, transparent 2px, transparent 14px);
+    }
+    .tex-4616 {
+      background-color: #8c735b;
+      background-image:
+        repeating-linear-gradient(90deg, rgba(58,42,30,0.16) 0px, rgba(58,42,30,0.16) 2px, transparent 2px, transparent 8px),
+        linear-gradient(180deg, rgba(255,255,255,0.12), rgba(0,0,0,0.12));
+    }
+    .tex-4619 {
+      background-color: #936236;
+      background-image:
+        repeating-linear-gradient(90deg, rgba(66,36,14,0.20) 0px, rgba(66,36,14,0.20) 2px, transparent 2px, transparent 9px),
+        linear-gradient(180deg, rgba(255,230,190,0.14), rgba(0,0,0,0.14));
+    }
+  </style>
+</head>
+<body class="bg-[#f6f5f1] text-[#1c1b19] antialiased m-0 p-4 sm:p-6">
+  <div class="max-w-7xl mx-auto space-y-5 min-w-0">
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#e2dfd9]">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-lg sm:text-xl font-semibold">Flat 121 — Airolam iLAM 1.0 mm HGLS 3D Studio (v5 Final)</h1>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#13334c] text-white">v5 Finalized + Corrections</span>
+        </div>
+        <p class="text-xs text-[#6b665e] mt-1">
+          Flooring Context: <strong>Perth Pista Green Tiles</strong> &bull; Finish Standardized: <strong>1.0 mm High Gloss (HGLS)</strong> &bull; <strong>4104 Frosty White</strong> unified across all 3 bedrooms.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button id="viewModeBtn" class="px-3 py-1.5 rounded-md border border-[#1f2937] bg-white text-[#1f2937] font-medium hover:bg-[#f0eee9] transition">
+          Grid: View All 7 Areas
+        </button>
+        <button id="toggleChecklistBtn" class="px-3 py-1.5 rounded-md bg-[#1f2937] text-white font-medium hover:bg-[#374151] transition">
+          Order Checklist &amp; Corrections
+        </button>
+      </div>
+    </header>
+
+    <!-- Single-Area 3D Studio View -->
+    <div id="singleView" class="space-y-4">
+      <nav id="areaTabs" class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs whitespace-nowrap"></nav>
+
+      <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Left: 3D Stage -->
+        <section class="lg:col-span-7 bg-white border border-[#e2dfd9] rounded-xl p-4 space-y-3 min-w-0 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="areaTitle" class="text-base font-semibold"></h2>
+              <p id="areaSubtitle" class="text-xs text-[#6b665e]"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <button data-angle="-18" class="ang-btn px-2.5 py-1 rounded border border-[#e2dfd9] hover:bg-[#f6f5f1]">Left 3D</button>
+              <button data-angle="0" class="ang-btn px-2.5 py-1 rounded border border-[#e2dfd9] hover:bg-[#f6f5f1]">Front</button>
+              <button data-angle="18" class="ang-btn px-2.5 py-1 rounded border border-[#e2dfd9] hover:bg-[#f6f5f1]">Right 3D</button>
+              <button id="glossBtn" class="px-2.5 py-1 rounded border border-[#e2dfd9] font-medium bg-[#f6f5f1]">HGLS Gloss: ON</button>
+              <button id="ledBtn" class="px-2.5 py-1 rounded border border-[#e2dfd9] font-medium bg-[#f6f5f1]">LED: ON</button>
+            </div>
+          </div>
+
+          <div class="scene-3d relative w-full overflow-hidden rounded-xl border border-[#e2dfd9] bg-gradient-to-b from-[#ebe7de] via-[#e5e0d5] to-[#d6d1c6] pt-6 pb-8 px-3 sm:px-6 flex flex-col items-center justify-center min-h-[360px]">
+            <div id="ceilingCove" class="absolute top-0 inset-x-0 h-3 bg-[#f7f5ef] border-b-2 border-[#ffd678]"></div>
+            <div id="stage3D" class="stage-3d relative z-10 w-full max-w-[540px]" style="transform: rotateY(-14deg) rotateX(2deg);"></div>
+            <!-- Perth Pista Green Floor Context -->
+            <div class="pista-floor absolute bottom-0 inset-x-0 h-14 border-t border-[#9aa893]/40 flex items-end justify-end px-3 pb-1.5" style="transform: perspective(400px) rotateX(38deg); transform-origin: bottom;">
+              <span class="text-[10px] font-medium text-[#4a5944]/80 bg-white/60 px-1.5 py-0.5 rounded">Perth Pista Green Tile Context</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 text-xs text-[#6b665e]">
+            <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+              <span class="shrink-0 font-medium">3D Orbit Y:</span>
+              <input id="orbitSlider" type="range" min="-28" max="28" value="-14" class="w-full accent-[#1f2937]" />
+              <span id="orbitVal" class="font-mono w-9 text-right">-14&deg;</span>
+            </div>
+            <div class="flex items-center gap-2 flex-1 min-w-[180px]">
+              <span class="shrink-0 font-medium">Tilt X:</span>
+              <input id="tiltSlider" type="range" min="-8" max="10" value="2" class="w-full accent-[#1f2937]" />
+              <span id="tiltVal" class="font-mono w-8 text-right">2&deg;</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right: Proportional Breakdown & Swatches -->
+        <aside class="lg:col-span-5 bg-white border border-[#e2dfd9] rounded-xl p-4 space-y-4 min-w-0 shadow-sm">
+          <div>
+            <span id="areaBadge" class="inline-block px-2 py-0.5 rounded bg-[#f6f5f1] border border-[#e2dfd9] text-[11px] font-medium text-[#4b4740] mb-1"></span>
+            <h3 id="areaComboTitle" class="text-sm font-semibold"></h3>
+          </div>
+
+          <!-- Proportional Bar -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-medium text-[#6b665e]">Proportional Split</div>
+            <div id="propBar" class="w-full h-7 rounded-md overflow-hidden flex border border-black/15 text-[11px] font-semibold shadow-inner"></div>
+          </div>
+
+          <!-- Swatches -->
+          <div id="swatchList" class="space-y-2.5 text-xs"></div>
+
+          <!-- Application & Corrections -->
+          <div class="p-3 rounded-lg bg-[#f6f5f1] border border-[#e2dfd9] text-xs space-y-1.5">
+            <div class="font-semibold">Application &amp; Final Notes</div>
+            <p id="areaNotes" class="text-[#5c574f] leading-relaxed"></p>
+            <div id="areaCorrection" class="hidden pt-1.5 border-t border-[#e2dfd9] text-[11px] text-[#0f5132] font-medium"></div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <!-- All 7 Areas Grid View -->
+    <section id="gridView" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-[#e2dfd9] rounded-xl px-4 py-3 text-xs">
+        <div>
+          <span class="font-semibold text-sm">All 7 Areas — 3D Overview (Airolam iLAM 1.0 mm HGLS)</span>
+          <p class="text-[#6b665e]">Click any room card to inspect it in full-size interactive 3D.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="gridLedBtn" class="px-2.5 py-1 rounded border border-[#e2dfd9] bg-[#f6f5f1] font-medium">LED: ON</button>
+          <button id="gridGlossBtn" class="px-2.5 py-1 rounded border border-[#e2dfd9] bg-[#f6f5f1] font-medium">HGLS Gloss: ON</button>
+        </div>
+      </div>
+      <div id="allAreasGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Dealer Order Checklist & v5 Corrections -->
+    <section id="checklistSection" class="bg-white border border-[#e2dfd9] rounded-xl p-4 sm:p-5 space-y-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#e2dfd9]">
+        <div>
+          <h2 class="text-sm font-semibold">Consolidated Dealer &amp; Carpenter Order Checklist (8&times;4 ft Sheets) + v5 Corrections</h2>
+          <p class="text-xs text-[#6b665e]">Includes all finalized Airolam iLAM 1.0 mm HGLS codes and site execution rules.</p>
+        </div>
+        <button id="copyChecklistBtn" class="px-3 py-1.5 rounded-md border border-[#e2dfd9] bg-[#f6f5f1] text-xs font-medium hover:bg-[#ebe8e0]">Copy Summary Text</button>
+      </div>
+
+      <!-- 4 Corrections Callout -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+        <div class="p-3 rounded-lg bg-[#fffbeb] border border-[#fde68a] space-y-1">
+          <div class="font-semibold text-[#92400e]">1. Finish Suffix Corrected: GHLS / GGLS &rarr; HGLS</div>
+          <p class="text-[#78350f]">All codes standardized to <strong>1.0 mm HGLS (High Gloss)</strong> in the Airolam iLAM folder.</p>
+        </div>
+        <div class="p-3 rounded-lg bg-[#ecfdf5] border border-[#a7f3d0] space-y-1">
+          <div class="font-semibold text-[#065f46]">2. Unified White: 4101 &rarr; 4104 HGLS (Frosty White)</div>
+          <p class="text-[#064e3b]">Guest &amp; Children's highlighter strips use <strong>4104 HGLS</strong> cut from Master Bedroom off-cuts (zero wasted sheet).</p>
+        </div>
+        <div class="p-3 rounded-lg bg-[#eff6ff] border border-[#bfdbfe] space-y-1">
+          <div class="font-semibold text-[#1e40af]">3. Verify Designer Codes in Physical Swatch Book</div>
+          <p class="text-[#1e3a8a]">Confirm <strong>14589</strong> (Pale Slate), <strong>4616</strong> (Grey Textured), and <strong>4619</strong> (Caramel Hickory) grain direction &amp; HGLS stock.</p>
+        </div>
+        <div class="p-3 rounded-lg bg-[#f8fafc] border border-[#cbd5e1] space-y-1">
+          <div class="font-semibold text-[#334155]">4. Interior Liner &amp; Edge Banding</div>
+          <p class="text-[#475569]">Order <strong>0.8 mm White / Off-White</strong> inner liner laminates + matching <strong>PVC edge-banding tapes</strong> for every HGLS shade.</p>
+        </div>
+      </div>
+
+      <!-- Order Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="bg-[#13293d] text-white">
+              <th class="p-2.5 rounded-tl-md">iLAM Code</th>
+              <th class="p-2.5">Shade Name &amp; Swatch</th>
+              <th class="p-2.5">Finish</th>
+              <th class="p-2.5">Assigned Rooms &amp; Components</th>
+              <th class="p-2.5 rounded-tr-md">Est. Sheets*</th>
+            </tr>
+          </thead>
+          <tbody id="orderTableBody" class="divide-y divide-[#e2dfd9]"></tbody>
+        </table>
+      </div>
+      <p class="text-[11px] text-[#6b665e]">*Estimated sheet counts assume standard 3BHK wardrobe (7&times;7 ft) and modular kitchen sizes with ~15% cutting wastage. Confirm final sheet count with your carpenter after site measurement.</p>
+    </section>
+
+  </div>
+
+  <script>
+    const SHADES = {
+      "4104": { code: "4104", name: "Frosty White", finish: "HGLS", color: "#F5F6F7", darkText: true, texClass: "" },
+      "3104": { code: "3104", name: "Ivory Cream (Exact Swatch)", finish: "HGLS", color: "#FCF2DC", darkText: true, texClass: "", img: "../3104.webp" },
+      "3186": { code: "3186", name: "Pacific Blue (Exact Swatch)", finish: "HGLS", color: "#257679", darkText: false, texClass: "", img: "../3186.webp" },
+      "3206": { code: "3206", name: "Prussian Blue", finish: "HGLS", color: "#1A3A57", darkText: false, texClass: "" },
+      "3184": { code: "3184", name: "Sea Green (Exact Swatch)", finish: "HGLS", color: "#81AB89", darkText: true, texClass: "", img: "../3184.webp" },
+      "3180": { code: "3180", name: "Greige / Pebble", finish: "HGLS", color: "#C5BEB4", darkText: true, texClass: "" },
+      "3179": { code: "3179", name: "Terra / Mauve Brown (Exact Swatch)", finish: "HGLS", color: "#8C605A", darkText: false, texClass: "", img: "../3179.webp" },
+      "3124": { code: "3124", name: "Chocolate", finish: "HGLS", color: "#4A3228", darkText: false, texClass: "" },
+      "3105": { code: "3105", name: "Belge (Exact Swatch)", finish: "HGLS", color: "#EBE7E4", darkText: true, texClass: "", img: "../3105.webp" },
+      "14589": { code: "14589", name: "Pale Slate (Stone Pattern)", finish: "HGLS", color: "#C5C9CD", darkText: true, texClass: "tex-14589" },
+      "4616": { code: "4616", name: "Grey Textured (Wood Pattern)", finish: "HGLS", color: "#8C735B", darkText: false, texClass: "tex-4616" },
+      "4619": { code: "4619", name: "Caramel Hickory (Wood Pattern)", finish: "HGLS", color: "#936236", darkText: false, texClass: "tex-4619" }
+    };
+
+    const AREAS = [
+      {
+        id: "hall_tv",
+        name: "1. Hall TV Unit",
+        badge: "v5 Finalized • Living 11'6\" x 17'",
+        subtitle: "TV Back Paneling + Bottom Drawers + Symmetrical Side Display Shelves",
+        comboTitle: "14589 HGLS (Back) + 3105 HGLS (Drawers) + 4616 HGLS (Shelves)",
+        notes: "TV backside wall paneling in 14589 HGLS (Pale Slate), bottom row drawers in warm 3105 HGLS (Belge), and left/right display shelves in 4616 HGLS with warm LED profile strips.",
+        correction: "Verified: 14589 & 4616 confirmed as 1.0 mm HGLS; check grain direction in physical swatch book.",
+        bars: [
+          { shade: "14589", pct: 50, label: "50% — 14589 HGLS (Back Panel)" },
+          { shade: "3105", pct: 25, label: "25% — 3105 (Belge)" },
+          { shade: "4616", pct: 25, label: "25% — 4616 (Shelves)" }
+        ],
+        swatches: [
+          { part: "TV Backside Wall Paneling (50%)", shade: "14589" },
+          { part: "Bottom Row Drawers (25%)", shade: "3105" },
+          { part: "Left & Right Display Shelves (25%)", shade: "4616" }
+        ]
+      },
+      {
+        id: "kitchen",
+        name: "2. Kitchen & Crockery",
+        badge: "v5 Finalized • Dining / Kitchen 18'6\" x 9'",
+        subtitle: "Complete Top (Upper & Tall Crockery) in 3105 + Complete Bottom (Drawers & Doors) in 3186",
+        comboTitle: "3105 HGLS (Complete Top) + 3186 HGLS (Bottom Drawers & Doors)",
+        notes: "Complete upper wall cabinets, top loft row, and upper Tall / Crockery unit in warm 3105 HGLS (Belge), paired with all lower base shelves, drawers, and doors (including bottom crockery drawers) in 3186 HGLS (Pacific Blue). Warm under-cabinet LED strip lighting keeps the countertop bright.",
+        correction: "Updated: Kitchen uses only 2 colors — complete top in 3105 HGLS (Belge) and all bottom drawers & doors in 3186 HGLS (Pacific Blue).",
+        bars: [
+          { shade: "3105", pct: 55, label: "55% — 3105 HGLS (Complete Top)" },
+          { shade: "3186", pct: 45, label: "45% — 3186 HGLS (Bottom Drawers & Doors)" }
+        ],
+        swatches: [
+          { part: "Complete Top: Loft, Upper Wall Cabinets & Tall Crockery (55%)", shade: "3105" },
+          { part: "Complete Bottom: Base Drawers, Doors & Crockery Bottom (45%)", shade: "3186" }
+        ]
+      },
+      {
+        id: "master_bed",
+        name: "3. Master Bedroom",
+        badge: "v5 Finalized • M Bedroom 14' x 12'9\"",
+        subtitle: "Top Loft & Handle Band in 3124 (Chocolate) + Main Shutters in 4104 (Frosty White)",
+        comboTitle: "4104 HGLS (Main Shutters) + 3124 HGLS (Top Loft & Handle Band)",
+        notes: "Main wardrobe shutters in crisp 4104 HGLS (Frosty White) paired with 3124 HGLS (Chocolate) for both the top loft and the 12–15 in. horizontal handle-level highlighter band.",
+        correction: "Updated: Master Bedroom top loft changed to 3124 HGLS (Chocolate); 4104 off-cuts still cover Guest & Children's highlighter bands.",
+        bars: [
+          { shade: "4104", pct: 65, label: "65% — 4104 HGLS (Main Shutters)" },
+          { shade: "3124", pct: 35, label: "35% — 3124 HGLS (Top Loft & Band)" }
+        ],
+        swatches: [
+          { part: "Main Wardrobe Shutters (65%)", shade: "4104" },
+          { part: "Top Loft & 12–15 in. Handle Highlighter Band (35%)", shade: "3124" }
+        ]
+      },
+      {
+        id: "guest_bed",
+        name: "4. Guest Bedroom",
+        badge: "v5 Finalized • G Bedroom 10'9\" x 12'3\"",
+        subtitle: "Wardrobe Shutters + Bright Horizontal Handle Band & Loft Trim",
+        comboTitle: "3184 HGLS (Sea Green) + 4104 HGLS (Frosty White)",
+        notes: "Main shutters in 3184 HGLS (Sea Green) broken up by a bright horizontal handle band & loft trim in 4104 HGLS (Frosty White).",
+        correction: "Correction Applied: Switched highlighter from 4101 to 4104 HGLS so carpenter reuses Master Bedroom white off-cuts.",
+        bars: [
+          { shade: "3184", pct: 78, label: "78% — 3184 HGLS (Sea Green)" },
+          { shade: "4104", pct: 22, label: "22% — 4104 HGLS (Frosty White)" }
+        ],
+        swatches: [
+          { part: "Main Wardrobe Shutters (78%)", shade: "3184" },
+          { part: "Horizontal Handle Band & Loft Trim (22%)", shade: "4104" }
+        ]
+      },
+      {
+        id: "kids_bed",
+        name: "5. Children's Bedroom",
+        badge: "v5 Finalized • CH Bedroom 10'6\" x 12'3\"",
+        subtitle: "Wardrobe + Study Base + Horizontal Handle Highlighter Band",
+        comboTitle: "3180 HGLS (Greige / Pebble) + 4104 HGLS (Frosty White)",
+        notes: "Main shutters & study base in warm 3180 HGLS (Greige / Pebble) paired with a horizontal handle highlighter band in 4104 HGLS (Frosty White).",
+        correction: "Correction Applied: Standardized to 4104 HGLS (instead of buying a separate 4101 sheet).",
+        bars: [
+          { shade: "3180", pct: 78, label: "78% — 3180 HGLS (Greige / Pebble)" },
+          { shade: "4104", pct: 22, label: "22% — 4104 HGLS (Frosty White)" }
+        ],
+        swatches: [
+          { part: "Main Shutters & Study Base (78%)", shade: "3180" },
+          { part: "Horizontal Handle Highlighter Band (22%)", shade: "4104" }
+        ]
+      },
+      {
+        id: "pooja",
+        name: "6. Pooja Room",
+        badge: "v5 Finalized • Pooja 4'6\" x 4'3\"",
+        subtitle: "Bottom Storage Boxes + Upper Pooja Shelves & Brass Trim",
+        comboTitle: "3105 HGLS (Belge Bottom Boxes) + 4619 HGLS (Upper Shelves)",
+        notes: "Bottom storage boxes in 3105 HGLS (Belge) — matching the Hall TV unit base for hall continuity — with upper pooja shelves in 4619 HGLS (Caramel Hickory).",
+        correction: "Verified: 4619 HGLS grain direction to be confirmed in physical swatch book before cutting.",
+        bars: [
+          { shade: "3105", pct: 55, label: "55% — 3105 HGLS (Belge — Bottom Boxes)" },
+          { shade: "4619", pct: 45, label: "45% — 4619 HGLS (Shelves)" }
+        ],
+        swatches: [
+          { part: "Bottom Storage Boxes (55%)", shade: "3105" },
+          { part: "Upper Pooja Shelves (45%)", shade: "4619" }
+        ]
+      },
+      {
+        id: "corridor",
+        name: "7. Corridor / Entrance",
+        badge: "Continuity Area • Hall-to-Kitchen Link",
+        subtitle: "Upper Storage + Vertical Accent + Shoe Rack / Utility Base",
+        comboTitle: "4104 HGLS (Upper) + 3105 HGLS (Base) + 4616 HGLS (Accent)",
+        notes: "Not listed separately in v5 sheet; styled using your finalized Hall & Bedroom continuity shades: 4104 HGLS upper storage, 3105 HGLS shoe-rack base, and 4616 HGLS vertical accent.",
+        correction: "Uses existing sheet off-cuts from Hall TV Unit (3105 / 4616) and Master Bedroom (4104) — zero extra sheets needed.",
+        bars: [
+          { shade: "4104", pct: 50, label: "50% — 4104 HGLS (Upper)" },
+          { shade: "3105", pct: 35, label: "35% — 3105 HGLS (Base)" },
+          { shade: "4616", pct: 15, label: "15% — 4616 (Accent)" }
+        ],
+        swatches: [
+          { part: "Upper Storage Panel (50%)", shade: "4104" },
+          { part: "Shoe Rack / Utility Base (35%)", shade: "3105" },
+          { part: "Vertical Accent Panel (15%)", shade: "4616" }
+        ]
+      }
+    ];
+
+    const ORDER_ROWS = [
+      { code: "4104", assigned: "Master Bedroom (Main Shutters) + Guest & Children's (Highlighter)", sheets: "4 – 5 sheets" },
+      { code: "3105", assigned: "Kitchen (Complete Top & Tall Crockery) + TV Unit (Bottom Drawers) + Pooja (Bottom Boxes)", sheets: "5 – 6 sheets" },
+      { code: "3186", assigned: "Kitchen (Complete Bottom: Drawers & Doors)", sheets: "3 – 4 sheets" },
+      { code: "3184", assigned: "Guest Bedroom Wardrobe (Main Shutters)", sheets: "3 – 4 sheets" },
+      { code: "3180", assigned: "Children's Bedroom Wardrobe (Main Shutters)", sheets: "3 – 4 sheets" },
+      { code: "3124", assigned: "Master Bedroom Wardrobe (Top Loft & Highlighter Band)", sheets: "2 – 3 sheets" },
+      { code: "14589", assigned: "TV Unit (TV Backside Paneling)", sheets: "2 sheets" },
+      { code: "4616", assigned: "TV Unit (Both Side Display Shelves)", sheets: "1 – 2 sheets" },
+      { code: "4619", assigned: "Pooja Room (Upper Shelves)", sheets: "1 sheet" }
+    ];
+
+    let activeAreaIdx = 0;
+    let ledOn = true;
+    let glossOn = true;
+    let orbitDeg = -14;
+    let tiltDeg = 2;
+    let isGridMode = false;
+
+    function panelStyle(code) {
+      const s = SHADES[code];
+      return s.img
+        ? `background-color: ${s.color}; background-image: url('${s.img}'); background-size: cover; background-position: center;`
+        : `background-color: ${s.color};`;
+    }
+
+    function panelClass(code) {
+      return SHADES[code].texClass || "";
+    }
+
+    function glossOverlay() {
+      return glossOn ? `<div class="absolute inset-0 hgls-sheen"></div>` : "";
+    }
+
+    function build3DUnit(area, compact = false) {
+      const ledClass = ledOn ? "opacity-100 led-glow-bar" : "opacity-15";
+      const washClass = ledOn ? "led-wash" : "";
+      const hScale = compact ? "text-[9px]" : "text-[11px]";
+
+      if (area.id === "hall_tv") {
+        return `
+          <div class="relative w-full border border-black/25 rounded shadow-2xl bg-[#d6d1c8] p-1.5" style="box-shadow: 12px 18px 28px rgba(0,0,0,0.22);">
+            <!-- Main Row: Left Shelf (4616) | Center TV Back Panel (14589) | Right Shelf (4616) -->
+            <div class="grid grid-cols-12 gap-1 ${compact ? 'h-36' : 'h-48'} mb-1">
+              <!-- Left Display Shelves -->
+              <div class="col-span-3 relative overflow-hidden border border-black/30 ${panelClass('4616')}" style="${panelStyle('4616')}">
+                <div class="absolute inset-0 ${washClass}"></div>
+                <div class="absolute left-0.5 top-1 bottom-1 w-1 rounded bg-[#ffd678] ${ledClass}"></div>
+                <div class="absolute inset-x-0 top-1/3 h-0.5 bg-black/30"></div>
+                <div class="absolute inset-x-0 top-2/3 h-0.5 bg-black/30"></div>
+                ${glossOverlay()}
+                <span class="absolute bottom-1 inset-x-0 text-center ${hScale} font-semibold text-white/90 drop-shadow">4616</span>
+              </div>
+              <!-- Center TV Back Panel -->
+              <div class="col-span-6 relative border border-black/25 flex items-center justify-center shadow-inner overflow-hidden ${panelClass('14589')}" style="${panelStyle('14589')}">
+                ${glossOverlay()}
+                <div class="w-4/5 ${compact ? 'h-20' : 'h-28'} rounded bg-gradient-to-br from-[#1e2125] to-[#0d0e10] border-2 border-[#3a3e44] shadow-xl flex flex-col items-center justify-center relative overflow-hidden z-10">
+                  <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-white/15"></div>
+                  <span class="text-xs font-semibold text-white/85 tracking-wider">TV PANEL</span>
+                  <span class="text-[10px] text-white/55">14589 HGLS</span>
+                </div>
+              </div>
+              <!-- Right Display Shelves -->
+              <div class="col-span-3 relative overflow-hidden border border-black/30 ${panelClass('4616')}" style="${panelStyle('4616')}">
+                <div class="absolute inset-0 ${washClass}"></div>
+                <div class="absolute right-0.5 top-1 bottom-1 w-1 rounded bg-[#ffd678] ${ledClass}"></div>
+                <div class="absolute inset-x-0 top-1/3 h-0.5 bg-black/30"></div>
+                <div class="absolute inset-x-0 top-2/3 h-0.5 bg-black/30"></div>
+                ${glossOverlay()}
+                <span class="absolute bottom-1 inset-x-0 text-center ${hScale} font-semibold text-white/90 drop-shadow">4616</span>
+              </div>
+            </div>
+            <!-- Bottom Row Drawers (3105 Belge) -->
+            <div class="grid grid-cols-3 gap-1 ${compact ? 'h-9' : 'h-12'}">
+              <div class="relative border border-black/25 flex items-center justify-center overflow-hidden" style="${panelStyle('3105')}">
+                <div class="absolute top-1.5 w-8 h-0.5 rounded bg-[#7c746c]"></div>
+                ${glossOverlay()}
+                <span class="${hScale} font-semibold text-black/70 mt-1">3105 DRAWER</span>
+              </div>
+              <div class="relative border border-black/25 flex items-center justify-center overflow-hidden" style="${panelStyle('3105')}">
+                <div class="absolute top-0.5 inset-x-1 h-1 rounded bg-[#ffd678] ${ledClass}"></div>
+                ${glossOverlay()}
+                <span class="${hScale} font-semibold text-black/70 mt-1">3105 CONSOLE</span>
+              </div>
+              <div class="relative border border-black/25 flex items-center justify-center overflow-hidden" style="${panelStyle('3105')}">
+                <div class="absolute top-1.5 w-8 h-0.5 rounded bg-[#7c746c]"></div>
+                ${glossOverlay()}
+                <span class="${hScale} font-semibold text-black/70 mt-1">3105 DRAWER</span>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (area.id === "kitchen") {
+        return `
+          <div class="relative w-full border border-black/25 rounded bg-[#d6d1c8] p-1.5" style="box-shadow: 12px 18px 28px rgba(0,0,0,0.22);">
+            <div class="grid grid-cols-12 gap-1.5">
+              <!-- Main Kitchen L/Wall -->
+              <div class="col-span-8 space-y-1">
+                <!-- Top Row / Loft (3105 Belge) -->
+                <div class="grid grid-cols-3 gap-0.5 ${compact ? 'h-6' : 'h-8'}">
+                  <div class="relative border border-black/20 overflow-hidden" style="${panelStyle('3105')}">${glossOverlay()}</div>
+                  <div class="relative border border-black/20 overflow-hidden flex items-center justify-center" style="${panelStyle('3105')}">
+                    ${glossOverlay()}
+                    <span class="${hScale} font-semibold text-black/75 z-10">3105 TOP ROW</span>
+                  </div>
+                  <div class="relative border border-black/20 overflow-hidden" style="${panelStyle('3105')}">${glossOverlay()}</div>
+                </div>
+                <!-- Upper Wall Cabinets (3105 Belge) -->
+                <div class="grid grid-cols-3 gap-0.5 ${compact ? 'h-12' : 'h-16'}">
+                  <div class="relative border border-black/20 overflow-hidden flex items-center justify-center" style="${panelStyle('3105')}">
+                    ${glossOverlay()}
+                  </div>
+                  <div class="relative border border-black/20 overflow-hidden flex items-center justify-center" style="${panelStyle('3105')}">
+                    ${glossOverlay()}
+                    <span class="${hScale} font-semibold text-black/75 z-10">3105 UPPER</span>
+                  </div>
+                  <div class="relative border border-black/20 overflow-hidden flex items-center justify-center" style="${panelStyle('3105')}">
+                    ${glossOverlay()}
+                  </div>
+                </div>
+                <!-- Backsplash + Under-cabinet Warm LED -->
+                <div class="${compact ? 'h-8' : 'h-11'} bg-[#d5d8dc] border border-black/20 relative flex items-center justify-center">
+                  <div class="absolute top-0 inset-x-0 h-1 bg-[#ffd678] ${ledClass}"></div>
+                  <span class="${hScale} font-medium text-black/65">COUNTERTOP + WARM LED</span>
+                </div>
+                <!-- Granite -->
+                <div class="h-2.5 bg-[#1e2022]"></div>
+                <!-- Bottom Drawers Row (3186 Pacific Blue) -->
+                <div class="grid grid-cols-4 gap-0.5 ${compact ? 'h-5' : 'h-6'}">
+                  <div class="relative border border-black/25 overflow-hidden" style="${panelStyle('3186')}">${glossOverlay()}</div>
+                  <div class="relative border border-black/25 overflow-hidden flex items-center justify-center" style="${panelStyle('3186')}">
+                    ${glossOverlay()}
+                    <span class="${hScale} font-semibold text-white/95 z-10">3186</span>
+                  </div>
+                  <div class="relative border border-black/25 overflow-hidden flex items-center justify-center" style="${panelStyle('3186')}">
+                    ${glossOverlay()}
+                    <span class="${hScale} font-semibold text-white/95 z-10">DRAWERS</span>
+                  </div>
+                  <div class="relative border border-black/25 overflow-hidden" style="${panelStyle('3186')}">${glossOverlay()}</div>
+                </div>
+                <!-- Lower Base Doors (3186 Pacific Blue) -->
+                <div class="grid grid-cols-4 gap-0.5 ${compact ? 'h-10' : 'h-14'}">
+                  <div class="relative border border-black/25 overflow-hidden" style="${panelStyle('3186')}">${glossOverlay()}</div>
+                  <div class="relative border border-black/25 overflow-hidden flex items-center justify-center" style="${panelStyle('3186')}">
+                    ${glossOverlay()}
+                    <span class="${hScale} font-semibold text-white/95 z-10">3186</span>
+                  </div>
+                  <div class="relative border border-black/25 overflow-hidden flex items-center justify-center" style="${panelStyle('3186')}">
+                    ${glossOverlay()}
+                    <span class="${hScale} font-semibold text-white/95 z-10">DOORS</span>
+                  </div>
+                  <div class="relative border border-black/25 overflow-hidden" style="${panelStyle('3186')}">${glossOverlay()}</div>
+                </div>
+              </div>
+              <!-- Tall Crockery Unit (Complete Top 3105 Belge + Glass | Bottom Drawers & Doors 3186 Pacific Blue) -->
+              <div class="col-span-4 flex flex-col gap-1">
+                <div class="${compact ? 'h-6' : 'h-8'} relative border border-black/20 overflow-hidden flex items-center justify-center" style="${panelStyle('3105')}">
+                  ${glossOverlay()}
+                  <span class="${hScale} font-semibold text-black/75 z-10">3105 TOP</span>
+                </div>
+                <div class="flex-1 relative overflow-hidden flex items-center justify-center border-2 border-[#7c746c]" style="${panelStyle('3105')}">
+                  <div class="absolute inset-0 ${washClass}"></div>
+                  <div class="absolute left-0.5 top-1 bottom-1 w-1 bg-[#ffd678] ${ledClass}"></div>
+                  <div class="absolute inset-0 glass-sheen"></div>
+                  <span class="${hScale} font-semibold text-black/80 text-center px-1 z-10">TALL / CROCKERY<br/>3105 HGLS</span>
+                </div>
+                <div class="${compact ? 'h-5' : 'h-6'} relative border border-black/25 flex items-center justify-center overflow-hidden" style="${panelStyle('3186')}">
+                  ${glossOverlay()}
+                  <span class="${hScale} font-semibold text-white/95 z-10">3186 DRAWER</span>
+                </div>
+                <div class="${compact ? 'h-10' : 'h-14'} relative border border-black/25 flex items-center justify-center overflow-hidden" style="${panelStyle('3186')}">
+                  ${glossOverlay()}
+                  <span class="${hScale} font-semibold text-white/95 z-10">3186 DOORS</span>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (area.id === "master_bed") {
+        return `
+          <div class="relative w-full border border-black/25 rounded bg-[#d6d1c8] p-1.5" style="box-shadow: 12px 18px 28px rgba(0,0,0,0.22);">
+            <!-- Top Loft (3124 Chocolate) -->
+            <div class="grid grid-cols-4 gap-0.5 ${compact ? 'h-9' : 'h-11'} mb-1">
+              <div class="relative border border-black/25 overflow-hidden" style="${panelStyle('3124')}">${glossOverlay()}</div>
+              <div class="relative border border-black/25 overflow-hidden flex items-center justify-center" style="${panelStyle('3124')}">${glossOverlay()}<span class="${hScale} font-semibold text-white drop-shadow z-10">3124 LOFT</span></div>
+              <div class="relative border border-black/25 overflow-hidden" style="${panelStyle('3124')}">${glossOverlay()}</div>
+              <div class="relative border border-black/25 overflow-hidden" style="${panelStyle('3124')}">${glossOverlay()}</div>
+            </div>
+            <!-- Main Shutters (4104) + Chocolate Band (3124) -->
+            <div class="relative grid grid-cols-4 gap-0.5 ${compact ? 'h-36' : 'h-52'}">
+              <div class="relative border border-black/20 overflow-hidden" style="${panelStyle('4104')}">${glossOverlay()}</div>
+              <div class="relative border border-black/20 overflow-hidden" style="${panelStyle('4104')}">${glossOverlay()}</div>
+              <div class="relative border border-black/20 overflow-hidden" style="${panelStyle('4104')}">${glossOverlay()}</div>
+              <div class="relative border border-black/20 overflow-hidden" style="${panelStyle('4104')}">${glossOverlay()}</div>
+              <div class="absolute inset-x-0 top-[36%] ${compact ? 'h-7' : 'h-9'} border-y border-black/30 flex items-center justify-center shadow overflow-hidden" style="${panelStyle('3124')}">
+                ${glossOverlay()}
+                <span class="${hScale} font-semibold text-white drop-shadow z-10">3124 CHOCOLATE HANDLE BAND (12–15")</span>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (area.id === "guest_bed") {
+        return `
+          <div class="relative w-full border border-black/25 rounded bg-[#d6d1c8] p-1.5" style="box-shadow: 12px 18px 28px rgba(0,0,0,0.22);">
+            <!-- Loft Trim (4104 Frosty White) -->
+            <div class="grid grid-cols-4 gap-0.5 ${compact ? 'h-9' : 'h-11'} mb-1">
+              <div class="relative border border-black/20 overflow-hidden" style="${panelStyle('4104')}">${glossOverlay()}</div>
+              <div class="relative border border-black/20 overflow-hidden flex items-center justify-center" style="${panelStyle('4104')}">${glossOverlay()}<span class="${hScale} font-semibold text-black/65 z-10">4104 LOFT</span></div>
+              <div class="relative border border-black/20 overflow-hidden" style="${panelStyle('4104')}">${glossOverlay()}</div>
+              <div class="relative border border-black/20 overflow-hidden" style="${panelStyle('4104')}">${glossOverlay()}</div>
+            </div>
+            <!-- Main Shutters (3184 Sea Green) + 4104 Handle Band -->
+            <div class="relative grid grid-cols-4 gap-0.5 ${compact ? 'h-36' : 'h-52'}">
+              <div class="relative border border-black/20 overflow-hidden" style="${panelStyle('3184')}">${glossOverlay()}</div>
+              <div class="relative border border-black/20 overflow-hidden" style="${panelStyle('3184')}">${glossOverlay()}</div>
+              <div class="relative border border-black/20 overflow-hidden" style="${panelStyle('3184')}">${glossOverlay()}</div>
+              <div class="relative border border-black/20 overflow-hidden" style="${panelStyle('3184')}">${glossOverlay()}</div>
+              <div class="absolute inset-x-0 top-[36%] ${compact ? 'h-7' : 'h-9'} border-y border-black/25 flex items-center justify-center shadow overflow-hidden" style="${panelStyle('4104')}">
+                ${glossOverlay()}
+                <span class="${hScale} font-semibold text-black/75 z-10">4104 FROSTY WHITE BAND (OFF-CUT REUSE)</span>
+              </div>
+              <span class="absolute bottom-2 right-2 ${hScale} font-semibold text-black/65 bg-white/50 px-1.5 rounded">3184 SEA GREEN</span>
+            </div>
+          </div>`;
+      }
+
+      if (area.id === "kids_bed") {
+        return `
+          <div class="relative w-full border border-black/25 rounded bg-[#d6d1c8] p-1.5" style="box-shadow: 12px 18px 28px rgba(0,0,0,0.22);">
+            <div class="grid grid-cols-12 gap-1.5 ${compact ? 'h-48' : 'h-64'}">
+              <!-- Wardrobe (3180 Greige + 4104 White Band) -->
+              <div class="col-span-7 flex flex-col gap-1">
+                <div class="${compact ? 'h-8' : 'h-11'} relative border border-black/20 overflow-hidden flex items-center justify-center" style="${panelStyle('3180')}">
+                  ${glossOverlay()}
+                  <span class="${hScale} font-semibold text-black/65 z-10">3180 LOFT</span>
+                </div>
+                <div class="flex-1 relative grid grid-cols-3 gap-0.5">
+                  <div class="relative border border-black/20 overflow-hidden" style="${panelStyle('3180')}">${glossOverlay()}</div>
+                  <div class="relative border border-black/20 overflow-hidden" style="${panelStyle('3180')}">${glossOverlay()}</div>
+                  <div class="relative border border-black/20 overflow-hidden" style="${panelStyle('3180')}">${glossOverlay()}</div>
+                  <div class="absolute inset-x-0 top-[36%] ${compact ? 'h-6' : 'h-8'} border-y border-black/25 flex items-center justify-center shadow overflow-hidden" style="${panelStyle('4104')}">
+                    ${glossOverlay()}
+                    <span class="${hScale} font-semibold text-black/75 z-10">4104 WHITE BAND</span>
+                  </div>
+                </div>
+              </div>
+              <!-- Study Base & Shelves -->
+              <div class="col-span-5 flex flex-col justify-between gap-2">
+                <div class="${compact ? 'h-16' : 'h-24'} relative border border-black/20 p-2 flex items-center justify-center overflow-hidden" style="${panelStyle('4104')}">
+                  ${glossOverlay()}
+                  <span class="${hScale} font-semibold text-black/70 z-10 text-center">4104 UPPER<br/>SHELVES</span>
+                </div>
+                <div class="${compact ? 'h-16' : 'h-24'} relative border border-black/25 flex items-center justify-center overflow-hidden" style="${panelStyle('3180')}">
+                  ${glossOverlay()}
+                  <span class="${hScale} font-semibold text-black/75 z-10 text-center">3180 GREIGE<br/>STUDY BASE</span>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (area.id === "pooja") {
+        return `
+          <div class="relative w-3/4 mx-auto rounded bg-[#ebe3d2] p-2" style="border: 5px solid #B89348; box-shadow: 12px 18px 28px rgba(0,0,0,0.22);">
+            <!-- Upper Pooja Shelves (4619 Caramel Hickory) -->
+            <div class="space-y-1.5 ${compact ? 'mb-2' : 'mb-3'}">
+              <div class="${compact ? 'h-14' : 'h-20'} relative border-2 border-[#B89348] flex items-center justify-center overflow-hidden ${panelClass('4619')}" style="${panelStyle('4619')}">
+                <div class="absolute inset-0 ${washClass}"></div>
+                <div class="absolute left-0.5 top-1 bottom-1 w-1 bg-[#ffd678] ${ledClass}"></div>
+                <div class="absolute right-0.5 top-1 bottom-1 w-1 bg-[#ffd678] ${ledClass}"></div>
+                ${glossOverlay()}
+                <span class="${hScale} font-semibold text-white drop-shadow z-10">4619 UPPER SHELVES</span>
+              </div>
+              <div class="${compact ? 'h-10' : 'h-14'} relative border-2 border-[#B89348] flex items-center justify-center overflow-hidden ${panelClass('4619')}" style="${panelStyle('4619')}">
+                ${glossOverlay()}
+                <span class="${hScale} font-semibold text-white drop-shadow z-10">4619 MANDIR BACKDROP</span>
+              </div>
+            </div>
+            <!-- Bottom Storage Boxes (3105 Belge) -->
+            <div class="grid grid-cols-2 gap-1 ${compact ? 'h-12' : 'h-16'}">
+              <div class="relative border border-black/25 flex items-center justify-center overflow-hidden" style="${panelStyle('3105')}">
+                ${glossOverlay()}
+                <span class="${hScale} font-semibold text-black/75 z-10">3105 BOX</span>
+              </div>
+              <div class="relative border border-black/25 flex items-center justify-center overflow-hidden" style="${panelStyle('3105')}">
+                ${glossOverlay()}
+                <span class="${hScale} font-semibold text-black/75 z-10">3105 BOX</span>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      // Corridor / Entrance (Area 7)
+      return `
+        <div class="relative w-full border border-black/25 rounded bg-[#d6d1c8] p-1.5" style="box-shadow: 12px 18px 28px rgba(0,0,0,0.22);">
+          <div class="grid grid-cols-12 gap-1 ${compact ? 'h-28' : 'h-40'} mb-1">
+            <div class="col-span-8 relative border border-black/20 flex items-center justify-center overflow-hidden" style="${panelStyle('4104')}">
+              ${glossOverlay()}
+              <span class="${hScale} font-semibold text-black/70 z-10">4104 UPPER STORAGE</span>
+            </div>
+            <div class="col-span-4 relative border border-black/25 flex items-center justify-center overflow-hidden ${panelClass('4616')}" style="${panelStyle('4616')}">
+              ${glossOverlay()}
+              <span class="${hScale} font-semibold text-white drop-shadow z-10">4616 ACCENT</span>
+            </div>
+          </div>
+          <div class="h-1.5 bg-[#ffd678] mb-1 ${ledClass}"></div>
+          <div class="grid grid-cols-3 gap-0.5 ${compact ? 'h-14' : 'h-20'}">
+            <div class="relative border border-black/25 overflow-hidden" style="${panelStyle('3105')}">${glossOverlay()}</div>
+            <div class="relative border border-black/25 flex items-center justify-center overflow-hidden" style="${panelStyle('3105')}">
+              ${glossOverlay()}
+              <span class="${hScale} font-semibold text-black/75 z-10">3105 SHOE RACK</span>
+            </div>
+            <div class="relative border border-black/25 overflow-hidden" style="${panelStyle('3105')}">${glossOverlay()}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderSingle() {
+      const area = AREAS[activeAreaIdx];
+
+      document.getElementById("areaTabs").innerHTML = AREAS.map((a, idx) => {
+        const isActive = idx === activeAreaIdx;
+        return `<button onclick="switchArea(${idx})" class="px-3 py-1.5 rounded-md border font-medium transition flex items-center gap-1.5 ${
+          isActive
+            ? "bg-[#1f2937] text-white border-[#1f2937]"
+            : "bg-white text-[#1c1b19] border-[#e2dfd9] hover:bg-[#f6f5f1]"
+        }">${a.name}</button>`;
+      }).join("");
+
+      document.getElementById("areaTitle").textContent = area.name;
+      document.getElementById("areaSubtitle").textContent = area.subtitle;
+      document.getElementById("areaBadge").textContent = area.badge;
+      document.getElementById("areaComboTitle").textContent = area.comboTitle;
+      document.getElementById("areaNotes").textContent = area.notes;
+
+      const corrEl = document.getElementById("areaCorrection");
+      if (area.correction) {
+        corrEl.textContent = area.correction;
+        corrEl.classList.remove("hidden");
+      } else {
+        corrEl.classList.add("hidden");
+      }
+
+      document.getElementById("stage3D").innerHTML = build3DUnit(area, false);
+      document.getElementById("stage3D").style.transform = `rotateY(${orbitDeg}deg) rotateX(${tiltDeg}deg)`;
+      document.getElementById("ceilingCove").style.opacity = ledOn ? "1" : "0.15";
+      document.getElementById("orbitVal").innerHTML = `${orbitDeg}&deg;`;
+      document.getElementById("tiltVal").innerHTML = `${tiltDeg}&deg;`;
+
+      // Proportional Bar
+      document.getElementById("propBar").innerHTML = area.bars.map(b => {
+        const s = SHADES[b.shade];
+        const textCol = s.darkText ? "text-[#1c1b19]" : "text-white";
+        return `<div class="${s.texClass} ${textCol} flex items-center justify-center px-1.5 truncate border-r border-black/10 last:border-r-0" style="width:${b.pct}%; background-color:${s.color};" title="${b.label}">${b.label}</div>`;
+      }).join("");
+
+      // Swatch List
+      document.getElementById("swatchList").innerHTML = area.swatches.map(sw => {
+        const s = SHADES[sw.shade];
+        return `
+          <div class="flex items-center gap-3 p-2.5 rounded-lg bg-[#f6f5f1] border border-[#e2dfd9]">
+            <div class="relative w-12 h-12 rounded-md border border-black/20 shrink-0 shadow-sm overflow-hidden ${s.texClass}" style="${panelStyle(s.code)}">
+              ${glossOn ? '<div class="absolute inset-0 hgls-sheen"></div>' : ''}
+            </div>
+            <div class="min-w-0">
+              <div class="text-[#6b665e]">${sw.part}</div>
+              <div class="font-semibold">${s.code} ${s.finish} &mdash; ${s.name}</div>
+            </div>
+          </div>`;
+      }).join("");
+
+      document.getElementById("ledBtn").textContent = ledOn ? "LED: ON" : "LED: OFF";
+      document.getElementById("glossBtn").textContent = glossOn ? "HGLS Gloss: ON" : "HGLS Gloss: OFF";
+    }
+
+    function renderGrid() {
+      document.getElementById("gridLedBtn").textContent = ledOn ? "LED: ON" : "LED: OFF";
+      document.getElementById("gridGlossBtn").textContent = glossOn ? "HGLS Gloss: ON" : "HGLS Gloss: OFF";
+
+      document.getElementById("allAreasGrid").innerHTML = AREAS.map((area, idx) => `
+        <div onclick="openFromGrid(${idx})" class="cursor-pointer bg-white border border-[#e2dfd9] hover:border-[#1f2937] rounded-xl p-3.5 space-y-2.5 shadow-sm transition">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold">${area.name}</h3>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-[#f6f5f1] border border-[#e2dfd9] font-medium">Inspect 3D &rarr;</span>
+          </div>
+          <div class="scene-3d relative w-full overflow-hidden rounded-lg border border-[#e2dfd9] bg-gradient-to-b from-[#ebe7de] to-[#d6d1c6] pt-4 pb-6 px-4 flex items-center justify-center min-h-[225px]">
+            <div class="stage-3d w-full" style="transform: rotateY(-12deg) rotateX(2deg);">
+              ${build3DUnit(area, true)}
+            </div>
+            <div class="pista-floor absolute bottom-0 inset-x-0 h-8 border-t border-[#9aa893]/40" style="transform: perspective(300px) rotateX(35deg); transform-origin: bottom;"></div>
+          </div>
+          <div class="w-full h-4 rounded overflow-hidden flex border border-black/15">
+            ${area.bars.map(b => `<div class="${SHADES[b.shade].texClass}" style="width:${b.pct}%; background-color:${SHADES[b.shade].color};"></div>`).join("")}
+          </div>
+          <div class="text-[11px] text-[#5c574f] font-medium truncate">${area.comboTitle}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderOrderTable() {
+      document.getElementById("orderTableBody").innerHTML = ORDER_ROWS.map((r, i) => {
+        const s = SHADES[r.code];
+        return `
+          <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-[#f8fafc]'}">
+            <td class="p-2.5 font-semibold">${s.code}</td>
+            <td class="p-2.5">
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded border border-black/25 shrink-0 ${s.texClass}" style="${panelStyle(s.code)}"></span>
+                <span>${s.name}</span>
+              </div>
+            </td>
+            <td class="p-2.5 font-medium">${s.finish}</td>
+            <td class="p-2.5 text-[#475569]">${r.assigned}</td>
+            <td class="p-2.5 font-medium">${r.sheets}</td>
+          </tr>`;
+      }).join("");
+    }
+
+    window.switchArea = (idx) => { activeAreaIdx = idx; renderSingle(); };
+    window.openFromGrid = (idx) => {
+      activeAreaIdx = idx;
+      isGridMode = false;
+      updateViewMode();
+    };
+
+    function updateViewMode() {
+      document.getElementById("singleView").classList.toggle("hidden", isGridMode);
+      document.getElementById("gridView").classList.toggle("hidden", !isGridMode);
+      document.getElementById("viewModeBtn").textContent = isGridMode ? "Single Area 3D View" : "Grid: View All 7 Areas";
+      if (isGridMode) renderGrid(); else renderSingle();
+    }
+
+    document.getElementById("viewModeBtn").addEventListener("click", () => {
+      isGridMode = !isGridMode;
+      updateViewMode();
+    });
+
+    document.getElementById("orbitSlider").addEventListener("input", (e) => {
+      orbitDeg = Number(e.target.value);
+      document.getElementById("stage3D").style.transform = `rotateY(${orbitDeg}deg) rotateX(${tiltDeg}deg)`;
+      document.getElementById("orbitVal").innerHTML = `${orbitDeg}&deg;`;
+    });
+
+    document.getElementById("tiltSlider").addEventListener("input", (e) => {
+      tiltDeg = Number(e.target.value);
+      document.getElementById("stage3D").style.transform = `rotateY(${orbitDeg}deg) rotateX(${tiltDeg}deg)`;
+      document.getElementById("tiltVal").innerHTML = `${tiltDeg}&deg;`;
+    });
+
+    document.querySelectorAll(".ang-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        orbitDeg = Number(btn.dataset.angle);
+        document.getElementById("orbitSlider").value = orbitDeg;
+        renderSingle();
+      });
+    });
+
+    const toggleLed = () => { ledOn = !ledOn; isGridMode ? renderGrid() : renderSingle(); };
+    const toggleGloss = () => { glossOn = !glossOn; isGridMode ? renderGrid() : renderSingle(); };
+
+    document.getElementById("ledBtn").addEventListener("click", toggleLed);
+    document.getElementById("gridLedBtn").addEventListener("click", toggleLed);
+    document.getElementById("glossBtn").addEventListener("click", toggleGloss);
+    document.getElementById("gridGlossBtn").addEventListener("click", toggleGloss);
+
+    document.getElementById("toggleChecklistBtn").addEventListener("click", () => {
+      document.getElementById("checklistSection").classList.toggle("hidden");
+    });
+
+    document.getElementById("copyChecklistBtn").addEventListener("click", async () => {
+      const lines = [
+        "Flat 121 — Airolam iLAM 1.0 mm HGLS Finalized Plan (v5)",
+        ...AREAS.map(a => `${a.name}: ${a.comboTitle}`),
+        "",
+        "Order Checklist:",
+        ...ORDER_ROWS.map(r => `- ${r.code} HGLS (${SHADES[r.code].name}): ${r.sheets} — ${r.assigned}`)
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(lines);
+        document.getElementById("copyChecklistBtn").textContent = "Copied!";
+        setTimeout(() => { document.getElementById("copyChecklistBtn").textContent = "Copy Summary Text"; }, 1500);
+      } catch (e) {}
+    });
+
+    renderOrderTable();
+    renderSingle();
+  </script>
+</body>
+</html>

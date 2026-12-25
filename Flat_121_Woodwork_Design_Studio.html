@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flat 121 — Architectural Woodwork & Color Studio</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background,#f7f6f3)] text-[var(--foreground,#1c1b19)] antialiased m-0 p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-5 min-w-0">
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border,#e2dfd9)]">
+      <div>
+        <h1 class="text-lg sm:text-xl font-semibold">Flat 121 — Architectural Woodwork &amp; Color Studio</h1>
+        <p class="text-xs text-[var(--muted-foreground,#6b665e)] mt-0.5">Compare your 3 Guide Options plus 3 new Wood-Free Designer Proposals (Marble, Stone &amp; Smoked Glass, Sage &amp; Linen) with realistic lighting &amp; material textures.</p>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <span id="progressBadge" class="px-2.5 py-1 rounded-md bg-[var(--card,#ffffff)] border border-[var(--border,#e2dfd9)] font-medium">0 / 7 areas finalized</span>
+        <button id="toggleSummaryBtn" class="px-3 py-1.5 rounded-md bg-[var(--primary,#1f2937)] text-[var(--primary-foreground,#ffffff)] font-medium">View Final Selections</button>
+      </div>
+    </header>
+
+    <!-- Area Tabs -->
+    <nav id="areaTabs" class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs whitespace-nowrap"></nav>
+
+    <!-- Main Studio -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- Left: High-Detail Architectural Elevation -->
+      <section class="lg:col-span-7 bg-[var(--card,#ffffff)] border border-[var(--border,#e2dfd9)] rounded-xl p-4 space-y-3 min-w-0 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="areaTitle" class="text-base font-semibold"></h2>
+            <p id="areaSubtitle" class="text-xs text-[var(--muted-foreground,#6b665e)]"></p>
+          </div>
+          <button id="ledBtn" class="px-2.5 py-1 rounded-md border border-[var(--border,#e2dfd9)] bg-[var(--background,#f7f6f3)] text-xs font-medium">LED Profile: ON</button>
+        </div>
+
+        <div id="svgContainer" class="w-full overflow-x-auto rounded-lg border border-[var(--border,#e2dfd9)] bg-[#ece9e2] p-2"></div>
+
+        <!-- 6 Option Selector Buttons (3 Guide + 3 New Proposals) -->
+        <div class="space-y-1.5">
+          <div class="text-xs font-medium text-[var(--muted-foreground,#6b665e)]">Guide Options (1–3) &amp; New Wood-Free Designer Proposals (4–6):</div>
+          <div id="optionButtons" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- Right: Material Swatches & Lock-In -->
+      <aside class="lg:col-span-5 bg-[var(--card,#ffffff)] border border-[var(--border,#e2dfd9)] rounded-xl p-4 space-y-4 min-w-0 shadow-sm">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span id="optMoodBadge" class="inline-block px-2 py-0.5 rounded bg-[var(--background,#f7f6f3)] border border-[var(--border,#e2dfd9)] text-xs text-[var(--muted-foreground,#6b665e)] mb-1"></span>
+            <h3 id="optTitle" class="text-sm font-semibold"></h3>
+          </div>
+          <button id="selectOptBtn" class="px-3 py-1.5 rounded-md border border-[var(--primary,#1f2937)] text-xs font-medium shrink-0 transition"></button>
+        </div>
+
+        <div id="swatchList" class="space-y-2 text-xs"></div>
+
+        <div class="p-3 rounded-lg bg-[var(--background,#f7f6f3)] border border-[var(--border,#e2dfd9)] text-xs space-y-1">
+          <div class="font-medium">Design &amp; Site Notes</div>
+          <p id="areaNotes" class="text-[var(--muted-foreground,#6b665e)] leading-relaxed"></p>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Final Selections Summary -->
+    <section id="summarySection" class="hidden bg-[var(--card,#ffffff)] border border-[var(--border,#e2dfd9)] rounded-xl p-4 space-y-3 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border,#e2dfd9)]">
+        <div>
+          <h2 class="text-sm font-semibold">Your Finalized Color Combinations (All 7 Areas)</h2>
+          <p class="text-xs text-[var(--muted-foreground,#6b665e)]">Lock in one option per room, then copy or share this summary for final renders &amp; carpenter execution.</p>
+        </div>
+        <button id="copySummaryBtn" class="px-3 py-1.5 rounded-md border border-[var(--border,#e2dfd9)] bg-[var(--background,#f7f6f3)] text-xs font-medium">Copy Summary Text</button>
+      </div>
+      <div id="summaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
+    </section>
+
+  </div>
+
+  <script>
+    // Material fill helper: supports solid, marble, stone, linen, sageFlute, wood
+    function makeOptionsForArea(areaCfg) {
+      return areaCfg;
+    }
+
+    const AREAS = [
+      {
+        id: "hall_tv",
+        name: "1. Hall TV Unit",
+        subtitle: "Living 11'6\" x 17' — Symmetrical LED Glass Cabinets + 3-Part Console",
+        notes: "Matte finishes prevent glare from living-room lights. Symmetrical glass-door storage cabinets on left & right with vertical warm LED profile lights; bottom row has left drawer, center open profile unit, and right drawer.",
+        options: [
+          {
+            id: "opt1", group: "Guide", short: "1. Warm Japandi", title: "Guide Opt 1: Warm Japandi", mood: "Guide • Wood + Ivory",
+            loft: "#F2EFE9", mainType: "wood", mainColor: "#C5925E", accent: "#323234", frame: "#2C2C2E", glassTint: "#DCE8ED",
+            swatches: [
+              { part: "Top Loft & Side Frame (70%)", code: "Ristal 102 XMT — Warm Ivory Solid", color: "#F2EFE9" },
+              { part: "TV Slats & Base Console", code: "Ristal 221 LW — Natural Honey Oak", color: "#C5925E" },
+              { part: "Inner Trim & Glass Frame", code: "Ristal 114 XMT — Matte Charcoal + LED", color: "#323234" }
+            ]
+          },
+          {
+            id: "opt2", group: "Guide", short: "2. Modern Contrast", title: "Guide Opt 2: Modern Contrast", mood: "Guide • Walnut + Greige",
+            loft: "#C9C2B8", mainType: "wood", mainColor: "#5A3E31", accent: "#A69E94", frame: "#222426", glassTint: "#A8B5BD",
+            swatches: [
+              { part: "Top Loft & Drawers (70%)", code: "Ristal 105 XMT — Soft Greige", color: "#C9C2B8" },
+              { part: "TV Back Panel", code: "Ristal 304 DMT — Rich Walnut", color: "#5A3E31" },
+              { part: "Glass Frame & Open Unit", code: "Matte Black + Ristal 423 DMT Warm Stone", color: "#A69E94" }
+            ]
+          },
+          {
+            id: "opt3", group: "Guide", short: "3. Royal Gold", title: "Guide Opt 3: Royal Gold & Teak", mood: "Guide • Teak + Brass",
+            loft: "#F6F3EC", mainType: "wood", mainColor: "#8A5636", accent: "#C5A059", frame: "#B89348", glassTint: "#E5DFD2",
+            swatches: [
+              { part: "Full-Height Loft", code: "Ristal 101 XMT — Frosty Cream", color: "#F6F3EC" },
+              { part: "TV Wall, Console & Shelves", code: "Ristal 227 LW — Classic Teak", color: "#8A5636" },
+              { part: "Grill & Glass Frames", code: "Brushed Brass / Champagne PVD", color: "#B89348" }
+            ]
+          },
+          {
+            id: "opt4", group: "Proposed", short: "4. Marble & Brass", title: "Proposal A: Cream Marble & Champagne (0% Wood)", mood: "New Proposal • Wood-Free Luxe",
+            loft: "#F5F2EB", mainType: "marble", mainColor: "#EFE9DD", accent: "#DFD6C5", frame: "#B89348", glassTint: "#E6E1D6",
+            swatches: [
+              { part: "Top Loft & Base Drawers", code: "Ristal 101 / 102 XMT — Frosty / Warm Ivory", color: "#F5F2EB" },
+              { part: "Center TV Backdrop", code: "Ristal 401 AFT — Cream Marble Slab", color: "#EFE9DD" },
+              { part: "Glass Cabinets & Trim", code: "Brushed Champagne PVD + Warm LED", color: "#B89348" }
+            ]
+          },
+          {
+            id: "opt5", group: "Proposed", short: "5. Stone & Smoked", title: "Proposal B: Greige Stone & Smoked Glass (0% Wood)", mood: "New Proposal • Architectural",
+            loft: "#D2D5D7", mainType: "stone", mainColor: "#9D9992", accent: "#383A3D", frame: "#222426", glassTint: "#6E767E",
+            swatches: [
+              { part: "Top Loft & Side Drawers", code: "Ristal 106 XMT — Mist Grey Matte", color: "#D2D5D7" },
+              { part: "Center TV Backdrop", code: "Ristal 424 DMT — Concrete Stone", color: "#9D9992" },
+              { part: "Glass Cabinets & Niche", code: "Matte Black + Smoked Grey Glass + LED", color: "#383A3D" }
+            ]
+          },
+          {
+            id: "opt6", group: "Proposed", short: "6. Sage & Linen", title: "Proposal C: Soft Sage, Linen & Fluted Glass (0% Wood)", mood: "New Proposal • Calm Editorial",
+            loft: "#F5F5F2", mainType: "sageFlute", mainColor: "#96AA96", accent: "#E3DACB", frame: "#A68A5B", glassTint: "#DDE6DF",
+            swatches: [
+              { part: "Top Loft & Base Drawers", code: "Ristal 101 XMT — Frost White Matte", color: "#F5F5F2" },
+              { part: "Center TV Backdrop", code: "Ristal 116 XMT — Fluted Soft Sage", color: "#96AA96" },
+              { part: "Glass Cabinets & Niche", code: "Champagne Frame + Fluted Glass + 251 LN", color: "#E3DACB" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "kitchen",
+        name: "2. Kitchen & Dining",
+        subtitle: "Dining / Kitchen 18'6\" x 9' — Glossy Grey Backsplash & Dark Granite",
+        notes: "Super High Gloss (SHG) shutters make oil & spice cleanup effortless and pair cleanly with your existing glossy grey backsplash tiles and dark granite countertop.",
+        options: [
+          {
+            id: "opt1", group: "Guide", short: "1. Bright Two-Tone", title: "Guide Opt 1: Bright Two-Tone", mood: "Guide • Clean & Spacious",
+            loft: "#F7F7F5", mainType: "solid", mainColor: "#9EA4A8", accent: "#C5925E", frame: "#5E6266", glassTint: "#D9E2E8",
+            swatches: [
+              { part: "Lower Base Units", code: "Ristal 107 SHG — Dove Grey", color: "#9EA4A8" },
+              { part: "Upper Cabinets & Loft", code: "Ristal 101 SHG — Pure White", color: "#F7F7F5" },
+              { part: "Dining Crockery Unit", code: "Ristal 221 LW Light Oak + Fluted Glass", color: "#C5925E" }
+            ]
+          },
+          {
+            id: "opt2", group: "Guide", short: "2. Warm Champagne", title: "Guide Opt 2: Warm Champagne", mood: "Guide • Soft & Welcoming",
+            loft: "#F3EFE6", mainType: "solid", mainColor: "#B9A590", accent: "#9C6D46", frame: "#7A6A58", glassTint: "#E6DFD3",
+            swatches: [
+              { part: "Lower Base Units", code: "Ristal 108 SHG — Warm Cappuccino", color: "#B9A590" },
+              { part: "Upper Cabinets & Loft", code: "Ristal 102 SHG — Ivory Cream", color: "#F3EFE6" },
+              { part: "Dining Crockery Unit", code: "Ristal 226 LW — Warm Teak", color: "#9C6D46" }
+            ]
+          },
+          {
+            id: "opt3", group: "Guide", short: "3. Sage & Frost", title: "Guide Opt 3: Sage & Frost", mood: "Guide • Fresh Contemporary",
+            loft: "#F6F7F5", mainType: "solid", mainColor: "#8FA191", accent: "#B8A690", frame: "#5A665B", glassTint: "#DDE4DD",
+            swatches: [
+              { part: "Lower Base Units", code: "Ristal 115 SHG — Muted Sage Green", color: "#8FA191" },
+              { part: "Upper Cabinets & Loft", code: "Ristal 101 SHG — Frosty White", color: "#F6F7F5" },
+              { part: "Dining Crockery Unit", code: "Ristal 262 LW — Ash Wood", color: "#B8A690" }
+            ]
+          },
+          {
+            id: "opt4", group: "Proposed", short: "4. Dove & Fluted", title: "Proposal A: Dove Grey, Pure White & Fluted Glass (0% Wood)", mood: "New Proposal • Sleek Gloss",
+            loft: "#F7F7F5", mainType: "solid", mainColor: "#9EA4A8", accent: "#E2E5E8", frame: "#2C2E30", glassTint: "#B7C1C7",
+            swatches: [
+              { part: "Lower Base Units", code: "Ristal 107 SHG — Dove Grey Gloss", color: "#9EA4A8" },
+              { part: "Upper Cabinets & Loft", code: "Ristal 101 SHG — Pure White Gloss", color: "#F7F7F5" },
+              { part: "Dining Crockery Unit", code: "Matte Black Frame + Fluted Glass", color: "#2C2E30" }
+            ]
+          },
+          {
+            id: "opt5", group: "Proposed", short: "5. Cappuccino & Marble", title: "Proposal B: Cappuccino, Ivory & Cream Marble (0% Wood)", mood: "New Proposal • Warm Luxe",
+            loft: "#F3EFE6", mainType: "solid", mainColor: "#B9A590", accent: "#EFE9DD", frame: "#B89348", glassTint: "#E5DFD2",
+            swatches: [
+              { part: "Lower Base Units", code: "Ristal 108 SHG — Warm Cappuccino", color: "#B9A590" },
+              { part: "Upper Cabinets & Loft", code: "Ristal 102 SHG — Ivory Cream", color: "#F3EFE6" },
+              { part: "Crockery Back & Frame", code: "Ristal 401 AFT Marble + Champagne Frame", color: "#B89348" }
+            ]
+          },
+          {
+            id: "opt6", group: "Proposed", short: "6. Sage & Charcoal", title: "Proposal C: Muted Sage, Frost & Charcoal Glass (0% Wood)", mood: "New Proposal • Crisp Modern",
+            loft: "#F6F7F5", mainType: "solid", mainColor: "#8FA191", accent: "#404346", frame: "#222426", glassTint: "#8D969E",
+            swatches: [
+              { part: "Lower Base Units", code: "Ristal 115 SHG — Muted Sage Green", color: "#8FA191" },
+              { part: "Upper Cabinets & Loft", code: "Ristal 101 SHG — Frosty White", color: "#F6F7F5" },
+              { part: "Crockery Unit", code: "Ristal 114 XMT Charcoal + Smoked Glass", color: "#404346" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "master_bed",
+        name: "3. Master Bedroom",
+        subtitle: "M Bedroom 14' x 12'9\" — Full-Height Wardrobe + Eye-Level Band",
+        notes: "Matte finishes keep the full-height built-in cement wardrobe calm and fingerprint-free, with an eye-level horizontal band to break vertical height.",
+        options: [
+          {
+            id: "opt1", group: "Guide", short: "1. Hotel Luxe", title: "Guide Opt 1: Hotel Luxe", mood: "Guide • Calm & Timeless",
+            loft: "#634636", mainType: "solid", mainColor: "#DFD5C5", accent: "#634636", frame: "#4A3428",
+            swatches: [
+              { part: "Main Shutters (70%)", code: "Ristal 104 XMT — Warm Beige Matte", color: "#DFD5C5" },
+              { part: "Eye-Level Band & Loft (30%)", code: "Ristal 305 DMT — Walnut Grain", color: "#634636" }
+            ]
+          },
+          {
+            id: "opt2", group: "Guide", short: "2. Soft Linen", title: "Guide Opt 2: Soft Linen & Oak", mood: "Guide • Tactile & Cozy",
+            loft: "#C4A47C", mainType: "linen", mainColor: "#E4DCCE", accent: "#C4A47C", frame: "#8C7355",
+            swatches: [
+              { part: "Main Shutters (70%)", code: "Ristal 251 LN — Woven Linen", color: "#E4DCCE" },
+              { part: "Loft & Dresser (30%)", code: "Ristal 261 LW — Natural Oak", color: "#C4A47C" }
+            ]
+          },
+          {
+            id: "opt3", group: "Guide", short: "3. Greige & Bronze", title: "Guide Opt 3: Greige & Bronze", mood: "Guide • Understated Elegance",
+            loft: "#5A524B", mainType: "solid", mainColor: "#C9C2B8", accent: "#5A524B", frame: "#8C6D46",
+            swatches: [
+              { part: "Main Shutters (70%)", code: "Ristal 109 XMT — Warm Greige", color: "#C9C2B8" },
+              { part: "Accent Strip & Loft (30%)", code: "Ristal 268 LW Dark Ash + Bronze", color: "#5A524B" }
+            ]
+          },
+          {
+            id: "opt4", group: "Proposed", short: "4. Linen & Bronze", title: "Proposal A: Woven Linen, Beige & Bronze (0% Wood)", mood: "New Proposal • Boutique Hotel",
+            loft: "#DFD5C5", mainType: "linen", mainColor: "#E5DDD0", accent: "#9C7E54", frame: "#8C6D46",
+            swatches: [
+              { part: "Main Shutters (70%)", code: "Ristal 251 LN — Woven Linen Texture", color: "#E5DDD0" },
+              { part: "Top Loft (30%)", code: "Ristal 104 XMT — Warm Beige Matte", color: "#DFD5C5" },
+              { part: "Eye-Level Strip & Handles", code: "Brushed Bronze Metallic Trim", color: "#9C7E54" }
+            ]
+          },
+          {
+            id: "opt5", group: "Proposed", short: "5. Greige & Stone", title: "Proposal B: Warm Greige & Warm Stone (0% Wood)", mood: "New Proposal • Monochromatic",
+            loft: "#A69E94", mainType: "solid", mainColor: "#C9C2B8", accent: "#9D9992", frame: "#2C2E30",
+            swatches: [
+              { part: "Main Shutters (70%)", code: "Ristal 109 XMT — Warm Greige Matte", color: "#C9C2B8" },
+              { part: "Eye-Level Band & Loft (30%)", code: "Ristal 423 DMT — Warm Stone", color: "#9D9992" },
+              { part: "Handles", code: "Slim Matte Black Profile", color: "#2C2E30" }
+            ]
+          },
+          {
+            id: "opt6", group: "Proposed", short: "6. Ivory & Marble", title: "Proposal C: Warm Ivory & Cream Marble Band (0% Wood)", mood: "New Proposal • Bright Suite",
+            loft: "#F2EFE9", mainType: "solid", mainColor: "#F2EFE9", accent: "#EAE3D5", frame: "#B89348",
+            swatches: [
+              { part: "Main Shutters & Loft", code: "Ristal 102 XMT — Warm Ivory Matte", color: "#F2EFE9" },
+              { part: "Eye-Level Band & Dresser", code: "Ristal 401 AFT — Cream Marble", color: "#EAE3D5" },
+              { part: "Handles", code: "Brushed Champagne Profile", color: "#B89348" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "guest_bed",
+        name: "4. Guest Bedroom",
+        subtitle: "G Bedroom 10'9\" x 12'3\" — Wardrobe + Top Loft",
+        notes: "Light, airy textures keep the guest bedroom welcoming and visually spacious over the built-in cement shelving.",
+        options: [
+          {
+            id: "opt1", group: "Guide", short: "1. Light Maple", title: "Guide Opt 1: Light Maple & Ivory", mood: "Guide • Bright & Airy",
+            loft: "#F2EFE9", mainType: "wood", mainColor: "#D7B98E", accent: "#F2EFE9", frame: "#9E8460",
+            swatches: [
+              { part: "Wardrobe Shutters", code: "Ristal 202 QST — Light Wood", color: "#D7B98E" },
+              { part: "Top Loft", code: "Ristal 102 XMT — Ivory Matte", color: "#F2EFE9" }
+            ]
+          },
+          {
+            id: "opt2", group: "Guide", short: "2. Khadi & Teak", title: "Guide Opt 2: Soft Fabric & Teak", mood: "Guide • Warm Traditional",
+            loft: "#B8844E", mainType: "linen", mainColor: "#E3DACB", accent: "#B8844E", frame: "#8A6036",
+            swatches: [
+              { part: "Wardrobe Shutters", code: "Ristal 253 LN — Khadi Linen", color: "#E3DACB" },
+              { part: "Loft & Framing", code: "Ristal 228 LW — Golden Teak", color: "#B8844E" }
+            ]
+          },
+          {
+            id: "opt3", group: "Guide", short: "3. Misty Grey", title: "Guide Opt 3: Misty Grey & Ash", mood: "Guide • Minimalist Neutral",
+            loft: "#C7B8A5", mainType: "solid", mainColor: "#D4D7D9", accent: "#C7B8A5", frame: "#7B8084",
+            swatches: [
+              { part: "Wardrobe Shutters", code: "Ristal 106 XMT — Mist Grey", color: "#D4D7D9" },
+              { part: "Loft & Open Shelves", code: "Ristal 263 LW — Light Ash", color: "#C7B8A5" }
+            ]
+          },
+          {
+            id: "opt4", group: "Proposed", short: "4. Khadi & Ivory", title: "Proposal A: Khadi Linen & Ivory Matte (0% Wood)", mood: "New Proposal • Soft & Bright",
+            loft: "#F2EFE9", mainType: "linen", mainColor: "#E3DACB", accent: "#D4D7D9", frame: "#8C857B",
+            swatches: [
+              { part: "Wardrobe Shutters", code: "Ristal 253 LN — Khadi Linen", color: "#E3DACB" },
+              { part: "Top Loft", code: "Ristal 102 XMT — Ivory Matte", color: "#F2EFE9" },
+              { part: "Accent Band", code: "Ristal 106 XMT — Mist Grey", color: "#D4D7D9" }
+            ]
+          },
+          {
+            id: "opt5", group: "Proposed", short: "5. Mist & Charcoal", title: "Proposal B: Mist Grey & Soft Greige (0% Wood)", mood: "New Proposal • Crisp Minimal",
+            loft: "#C9C2B8", mainType: "solid", mainColor: "#D4D7D9", accent: "#4A4D50", frame: "#2C2E30",
+            swatches: [
+              { part: "Wardrobe Shutters", code: "Ristal 106 XMT — Mist Grey Matte", color: "#D4D7D9" },
+              { part: "Top Loft", code: "Ristal 105 XMT — Soft Greige Matte", color: "#C9C2B8" },
+              { part: "Handles & Trim", code: "Matte Charcoal Profile", color: "#4A4D50" }
+            ]
+          },
+          {
+            id: "opt6", group: "Proposed", short: "6. Sage & Cream", title: "Proposal C: Cream Matte & Soft Sage Band (0% Wood)", mood: "New Proposal • Fresh & Calm",
+            loft: "#F3EFE4", mainType: "solid", mainColor: "#F3EFE4", accent: "#96AA96", frame: "#6B7B6B",
+            swatches: [
+              { part: "Wardrobe Shutters & Loft", code: "Ristal 103 XMT — Cream Matte", color: "#F3EFE4" },
+              { part: "Eye-Level Accent Band", code: "Ristal 116 XMT — Soft Sage", color: "#96AA96" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "kids_bed",
+        name: "5. Kids' Bedroom",
+        subtitle: "CH Bedroom 10'6\" x 12'3\" — Wardrobe + Study Desk & Bookshelves",
+        notes: "Anti-fingerprint matte solids (XMT / SF) on study desks and lower doors paired with muted, timeless pastel accents.",
+        options: [
+          {
+            id: "opt1", group: "Guide", short: "1. Powder Blue", title: "Guide Opt 1: Powder Blue & White", mood: "Guide • Calm & Cheerful",
+            loft: "#9DBAD1", mainType: "solid", mainColor: "#F6F6F4", accent: "#9DBAD1", frame: "#C5925E",
+            swatches: [
+              { part: "Main Shutters & Desk", code: "Ristal 101 XMT — Frost White", color: "#F6F6F4" },
+              { part: "Accent Doors & Loft", code: "Ristal 112 XMT Pastel Blue + 221 LW", color: "#9DBAD1" }
+            ]
+          },
+          {
+            id: "opt2", group: "Guide", short: "2. Sage & Birch", title: "Guide Opt 2: Sage Green & Birch", mood: "Guide • Nature-Inspired",
+            loft: "#96AA96", mainType: "solid", mainColor: "#F3EFE4", accent: "#96AA96", frame: "#6B7B6B",
+            swatches: [
+              { part: "Main Shutters & Desk", code: "Ristal 103 XMT — Cream Matte", color: "#F3EFE4" },
+              { part: "Accent Doors & Shelves", code: "Ristal 116 XMT — Soft Sage", color: "#96AA96" }
+            ]
+          },
+          {
+            id: "opt3", group: "Guide", short: "3. Peach & Oak", title: "Guide Opt 3: Peach / Coral & Oak", mood: "Guide • Warm & Playful",
+            loft: "#E3A997", mainType: "solid", mainColor: "#F6F6F4", accent: "#E3A997", frame: "#C5925E",
+            swatches: [
+              { part: "Main Shutters & Desk", code: "Ristal 101 XMT — Frost White", color: "#F6F6F4" },
+              { part: "Accent Doors & Loft", code: "Ristal 118 SF Blush Coral + Light Oak", color: "#E3A997" }
+            ]
+          },
+          {
+            id: "opt4", group: "Proposed", short: "4. Blue & Mist", title: "Proposal A: Frost White, Pastel Blue & Mist Grey (0% Wood)", mood: "New Proposal • Pure Pastel",
+            loft: "#9DBAD1", mainType: "solid", mainColor: "#F6F6F4", accent: "#9DBAD1", frame: "#7B8C99",
+            swatches: [
+              { part: "Main Shutters & Desk", code: "Ristal 101 XMT — Frost White Matte", color: "#F6F6F4" },
+              { part: "Accent Doors & Loft", code: "Ristal 112 XMT — Pastel Blue Matte", color: "#9DBAD1" },
+              { part: "Desk Trim", code: "Ristal 106 XMT — Mist Grey", color: "#D4D7D9" }
+            ]
+          },
+          {
+            id: "opt5", group: "Proposed", short: "5. Coral & Linen", title: "Proposal B: Frost White, Blush Coral & Linen (0% Wood)", mood: "New Proposal • Warm & Soft",
+            loft: "#E3A997", mainType: "solid", mainColor: "#F6F6F4", accent: "#E3A997", frame: "#A68A5B",
+            swatches: [
+              { part: "Main Shutters & Desk", code: "Ristal 101 XMT — Frost White Matte", color: "#F6F6F4" },
+              { part: "Accent Doors & Loft", code: "Ristal 118 SF — Blush Coral", color: "#E3A997" },
+              { part: "Book Shelf Back", code: "Ristal 251 LN — Woven Linen", color: "#E4DCCE" }
+            ]
+          },
+          {
+            id: "opt6", group: "Proposed", short: "6. Sage & White", title: "Proposal C: Frost White & Soft Sage (0% Wood)", mood: "New Proposal • Grows With Kids",
+            loft: "#96AA96", mainType: "solid", mainColor: "#F6F6F4", accent: "#96AA96", frame: "#5A665B",
+            swatches: [
+              { part: "Main Shutters & Desk", code: "Ristal 101 XMT — Frost White Matte", color: "#F6F6F4" },
+              { part: "Accent Doors, Loft & Shelves", code: "Ristal 116 XMT — Soft Sage Matte", color: "#96AA96" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "pooja",
+        name: "6. Pooja Room",
+        subtitle: "Pooja 4'6\" x 4'3\" — Existing Cream-Beige Marble Tiles & Gold Inlay",
+        notes: "Harmonizes with your existing cream-beige marble-look wall tiles, two horizontal gold inlay strips, sliding top window, and POP Swastika ceiling motif.",
+        options: [
+          {
+            id: "opt1", group: "Guide", short: "1. Classic Teak", title: "Guide Opt 1: Classic Teak & Gold", mood: "Guide • Traditional Temple",
+            loft: "#EAE2D3", mainType: "wood", mainColor: "#7D3F2A", accent: "#EAE2D3", frame: "#C5A059",
+            swatches: [
+              { part: "Door & Base Unit", code: "Ristal 227 LW — Rich Reddish Teak", color: "#7D3F2A" },
+              { part: "Inner Pedestal", code: "Ristal 401 AFT — Cream Marble + Brass", color: "#EAE2D3" }
+            ]
+          },
+          {
+            id: "opt2", group: "Guide", short: "2. Sandalwood", title: "Guide Opt 2: Sandalwood & Ivory", mood: "Guide • Serene & Luminous",
+            loft: "#F2EFE9", mainType: "wood", mainColor: "#B98A52", accent: "#F2EFE9", frame: "#C5A059",
+            swatches: [
+              { part: "Door & Base Unit", code: "Ristal 226 LW — Golden Sandal Teak", color: "#B98A52" },
+              { part: "Inner Shelves", code: "Ristal 102 XMT — Warm Ivory", color: "#F2EFE9" }
+            ]
+          },
+          {
+            id: "opt3", group: "Guide", short: "3. White CNC", title: "Guide Opt 3: White CNC & Walnut", mood: "Guide • Modern Sacred",
+            loft: "#F6F5F1", mainType: "solid", mainColor: "#F6F5F1", accent: "#5C4033", frame: "#5C4033",
+            swatches: [
+              { part: "CNC Jaali Door & Base", code: "Ristal 101 XMT — Warm White", color: "#F6F5F1" },
+              { part: "Frame Border", code: "Ristal 304 XMT — Warm Walnut", color: "#5C4033" }
+            ]
+          },
+          {
+            id: "opt4", group: "Proposed", short: "4. White CNC & Brass", title: "Proposal A: White CNC Jaali, Marble & Brass (0% Wood)", mood: "New Proposal • Radiant Sacred",
+            loft: "#F6F5F1", mainType: "marble", mainColor: "#F6F5F1", accent: "#EFE9DD", frame: "#C5A059",
+            swatches: [
+              { part: "CNC Jaali Door & Base", code: "Ristal 101 XMT — Warm White Matte", color: "#F6F5F1" },
+              { part: "Inner Pedestal", code: "Ristal 401 AFT — Cream Marble", color: "#EFE9DD" },
+              { part: "Frame & Bells", code: "Brushed Brass / Gold PVD Border", color: "#C5A059" }
+            ]
+          },
+          {
+            id: "opt5", group: "Proposed", short: "5. Ivory & Fluted Glass", title: "Proposal B: Warm Ivory & Brass-Framed Fluted Glass (0% Wood)", mood: "New Proposal • Soft Temple",
+            loft: "#F2EFE9", mainType: "solid", mainColor: "#F2EFE9", accent: "#E5DFD2", frame: "#B89348",
+            swatches: [
+              { part: "Base Unit & Drawers", code: "Ristal 102 XMT — Warm Ivory Matte", color: "#F2EFE9" },
+              { part: "Doors", code: "Champagne PVD + Fluted Clear Glass", color: "#B89348" }
+            ]
+          },
+          {
+            id: "opt6", group: "Proposed", short: "6. Beige & Gold", title: "Proposal C: Warm Beige, Cream Marble & Gold (0% Wood)", mood: "New Proposal • Seamless Match",
+            loft: "#DFD5C5", mainType: "marble", mainColor: "#DFD5C5", accent: "#EFE9DD", frame: "#C5A059",
+            swatches: [
+              { part: "Door Frame & Base Unit", code: "Ristal 104 XMT — Warm Beige Matte", color: "#DFD5C5" },
+              { part: "Pedestal & Inlay", code: "Ristal 401 AFT Marble + Gold Trim", color: "#C5A059" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "corridor",
+        name: "7. Entrance to Kitchen",
+        subtitle: "Connecting Corridor — Shoe Rack / Utility Base + Wall Panelling",
+        notes: "Visual bridge between the living room TV unit and kitchen cabinetry while keeping the corridor bright and dust-resistant.",
+        options: [
+          {
+            id: "opt1", group: "Guide", short: "1. Grey Oak", title: "Guide Opt 1: Grey Oak & Mist", mood: "Guide • Seamless Transition",
+            loft: "#D4D7D9", mainType: "wood", mainColor: "#8E8377", accent: "#D4D7D9", frame: "#6C7175",
+            swatches: [
+              { part: "Shoe / Utility Shutters", code: "Ristal 267 LW — Grey-Brown Oak", color: "#8E8377" },
+              { part: "Upper Wall Panel", code: "Ristal 106 XMT — Silver Mist", color: "#D4D7D9" }
+            ]
+          },
+          {
+            id: "opt2", group: "Guide", short: "2. Honey Oak", title: "Guide Opt 2: Honey Oak & Cream", mood: "Guide • Warm & Inviting",
+            loft: "#F2EFE9", mainType: "wood", mainColor: "#C5925E", accent: "#F2EFE9", frame: "#8C6D46",
+            swatches: [
+              { part: "Shoe / Utility Shutters", code: "Ristal 221 LW — Honey Oak", color: "#C5925E" },
+              { part: "Upper Storage & Ledge", code: "Ristal 102 XMT — Warm Ivory", color: "#F2EFE9" }
+            ]
+          },
+          {
+            id: "opt3", group: "Guide", short: "3. Stone & Walnut", title: "Guide Opt 3: Stone & Walnut", mood: "Guide • Practical & Hide-Dust",
+            loft: "#9D9C98", mainType: "stone", mainColor: "#9D9C98", accent: "#634636", frame: "#4A3428",
+            swatches: [
+              { part: "Shoe / Utility Shutters", code: "Ristal 424 DMT — Concrete Stone", color: "#9D9C98" },
+              { part: "Vertical Slat Accent", code: "Ristal 305 DMT — Medium Walnut", color: "#634636" }
+            ]
+          },
+          {
+            id: "opt4", group: "Proposed", short: "4. Stone & Mist", title: "Proposal A: Concrete Stone & Silver Mist (0% Wood)", mood: "New Proposal • Dust-Proof",
+            loft: "#D4D7D9", mainType: "stone", mainColor: "#9D9C98", accent: "#E4DCCE", frame: "#4E5255",
+            swatches: [
+              { part: "Shoe / Utility Shutters", code: "Ristal 424 DMT — Concrete Stone", color: "#9D9C98" },
+              { part: "Upper Wall Panel", code: "Ristal 106 XMT — Silver Mist Matte", color: "#D4D7D9" },
+              { part: "Accent Panel", code: "Ristal 251 LN — Woven Linen", color: "#E4DCCE" }
+            ]
+          },
+          {
+            id: "opt5", group: "Proposed", short: "5. Ivory & Marble", title: "Proposal B: Warm Ivory & Cream Marble Ledge (0% Wood)", mood: "New Proposal • Bright Entry",
+            loft: "#F2EFE9", mainType: "solid", mainColor: "#F2EFE9", accent: "#EFE9DD", frame: "#B89348",
+            swatches: [
+              { part: "Shoe / Utility Shutters", code: "Ristal 102 XMT — Warm Ivory Matte", color: "#F2EFE9" },
+              { part: "Wall Panel & Ledge", code: "Ristal 401 AFT — Cream Marble + Brass", color: "#EFE9DD" }
+            ]
+          },
+          {
+            id: "opt6", group: "Proposed", short: "6. Greige & Charcoal", title: "Proposal C: Warm Greige & Matte Charcoal (0% Wood)", mood: "New Proposal • Sleek Corridor",
+            loft: "#C9C2B8", mainType: "solid", mainColor: "#C9C2B8", accent: "#383A3D", frame: "#222426",
+            swatches: [
+              { part: "Shoe / Utility Shutters", code: "Ristal 105 XMT — Soft Greige Matte", color: "#C9C2B8" },
+              { part: "Vertical Accent & Trim", code: "Ristal 114 XMT — Matte Charcoal", color: "#383A3D" }
+            ]
+          }
+        ]
+      }
+    ];
+
+    let activeAreaIdx = 0;
+    const activeOptByArea = {};
+    const selectedByArea = {};
+    AREAS.forEach(a => { activeOptByArea[a.id] = "opt4"; });
+    let ledOn = true;
+
+    function getMainFill(opt) {
+      if (opt.mainType === "marble") return "url(#texMarble)";
+      if (opt.mainType === "stone") return "url(#texStone)";
+      if (opt.mainType === "linen") return "url(#texLinen)";
+      if (opt.mainType === "sageFlute") return "url(#texSageFlute)";
+      if (opt.mainType === "wood") return "url(#texWood)";
+      return opt.mainColor;
+    }
+
+    function sharedSvgDefs(opt) {
+      return `
+        <defs>
+          <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ECE9E1"/>
+            <stop offset="100%" stop-color="#DFDBD1"/>
+          </linearGradient>
+          <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#DCD6CA"/>
+            <stop offset="100%" stop-color="#CFC8BA"/>
+          </linearGradient>
+          <linearGradient id="glassSheen" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.38"/>
+            <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+            <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.20"/>
+            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.04"/>
+          </linearGradient>
+          <linearGradient id="ledWash" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#FFD882" stop-opacity="0.55"/>
+            <stop offset="50%" stop-color="#FFD882" stop-opacity="0.08"/>
+            <stop offset="100%" stop-color="#FFD882" stop-opacity="0.55"/>
+          </linearGradient>
+          <filter id="ledGlow" x="-40%" y="-20%" width="180%" height="140%">
+            <feGaussianBlur stdDeviation="3.2" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="softShadow" x="-10%" y="-10%" width="120%" height="125%">
+            <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.16"/>
+          </filter>
+          <pattern id="texMarble" width="90" height="90" patternUnits="userSpaceOnUse">
+            <rect width="90" height="90" fill="${opt.mainColor}"/>
+            <path d="M0,20 Q30,8 55,28 T90,16" fill="none" stroke="#D2C7B4" stroke-width="1.3"/>
+            <path d="M12,68 Q45,50 75,72 T90,62" fill="none" stroke="#DCD2C0" stroke-width="0.9"/>
+            <path d="M28,0 Q34,36 20,90" fill="none" stroke="#D7CEBC" stroke-width="0.8"/>
+          </pattern>
+          <pattern id="texStone" width="36" height="36" patternUnits="userSpaceOnUse">
+            <rect width="36" height="36" fill="${opt.mainColor}"/>
+            <circle cx="7" cy="9" r="0.9" fill="#827E78" opacity="0.55"/>
+            <circle cx="24" cy="20" r="1.2" fill="#B5B1AA" opacity="0.55"/>
+            <circle cx="15" cy="30" r="0.8" fill="#78746E" opacity="0.5"/>
+          </pattern>
+          <pattern id="texLinen" width="10" height="10" patternUnits="userSpaceOnUse">
+            <rect width="10" height="10" fill="${opt.mainColor}"/>
+            <path d="M0,2.5 H10 M0,7.5 H10 M2.5,0 V10 M7.5,0 V10" stroke="#CFC4B0" stroke-width="0.6"/>
+          </pattern>
+          <pattern id="texSageFlute" width="10" height="20" patternUnits="userSpaceOnUse">
+            <rect width="10" height="20" fill="${opt.mainColor}"/>
+            <rect x="0" y="0" width="4" height="20" fill="#FFFFFF" opacity="0.10"/>
+            <line x1="6" y1="0" x2="6" y2="20" stroke="#6E826E" stroke-width="1.3"/>
+          </pattern>
+          <pattern id="texWood" width="14" height="60" patternUnits="userSpaceOnUse">
+            <rect width="14" height="60" fill="${opt.mainColor}"/>
+            <line x1="3" y1="0" x2="3" y2="60" stroke="#000000" stroke-opacity="0.12" stroke-width="1.1"/>
+            <line x1="10" y1="0" x2="10" y2="60" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.8"/>
+          </pattern>
+        </defs>`;
+    }
+
+    function buildAreaSvg(area, opt) {
+      const defs = sharedSvgDefs(opt);
+      const mainFill = getMainFill(opt);
+      const ledOp = ledOn ? "1" : "0.08";
+      const glow = ledOn ? 'filter="url(#ledGlow)"' : '';
+
+      const roomFrame = `
+        <rect x="0" y="0" width="640" height="300" fill="url(#wallGrad)"/>
+        <!-- False ceiling & cove light -->
+        <rect x="0" y="0" width="640" height="16" fill="#F8F6F1"/>
+        <rect x="0" y="15" width="640" height="3" fill="#FFD98E" opacity="${ledOp}"/>
+        <!-- Tiled floor with subtle reflection -->
+        <rect x="0" y="268" width="640" height="32" fill="url(#floorGrad)"/>
+        <line x1="0" y1="268" x2="640" y2="268" stroke="#B6AFA3" stroke-width="1"/>
+        <line x1="160" y1="268" x2="135" y2="300" stroke="#C5BEB2" stroke-width="0.8"/>
+        <line x1="320" y1="268" x2="320" y2="300" stroke="#C5BEB2" stroke-width="0.8"/>
+        <line x1="480" y1="268" x2="505" y2="300" stroke="#C5BEB2" stroke-width="0.8"/>
+      `;
+
+      if (area.id === "hall_tv") {
+        return `<svg viewBox="0 0 640 300" class="w-full max-w-[640px] mx-auto block rounded">${defs}${roomFrame}
+          <g filter="url(#softShadow)">
+            <rect x="40" y="24" width="560" height="242" fill="#D5D0C7" stroke="#6E685F" stroke-width="1"/>
+            <!-- Loft -->
+            <rect x="42" y="26" width="138" height="42" fill="${opt.loft}" stroke="#9A9389" stroke-width="0.8"/>
+            <rect x="181" y="26" width="138" height="42" fill="${opt.loft}" stroke="#9A9389" stroke-width="0.8"/>
+            <rect x="320" y="26" width="138" height="42" fill="${opt.loft}" stroke="#9A9389" stroke-width="0.8"/>
+            <rect x="459" y="26" width="139" height="42" fill="${opt.loft}" stroke="#9A9389" stroke-width="0.8"/>
+            <text x="320" y="51" text-anchor="middle" font-size="12" fill="#3B3732" font-weight="600">TOP LOFT</text>
+
+            <!-- Left Glass Cabinet -->
+            <rect x="44" y="71" width="98" height="142" fill="${opt.loft}"/>
+            <rect x="44" y="71" width="98" height="142" fill="url(#ledWash)" opacity="${ledOp}"/>
+            <line x1="46" y1="106" x2="140" y2="106" stroke="#7A736A" stroke-width="1.6"/>
+            <line x1="46" y1="142" x2="140" y2="142" stroke="#7A736A" stroke-width="1.6"/>
+            <line x1="46" y1="178" x2="140" y2="178" stroke="#7A736A" stroke-width="1.6"/>
+            <!-- Decor silhouettes -->
+            <rect x="85" y="88" width="14" height="18" rx="4" fill="#6F6A63" opacity="0.55"/>
+            <rect x="74" y="124" width="10" height="18" rx="2" fill="#5D5953" opacity="0.55"/>
+            <rect x="87" y="128" width="12" height="14" rx="3" fill="#7D766C" opacity="0.55"/>
+            <rect x="47" y="73" width="3" height="138" fill="#FFD678" opacity="${ledOp}" ${glow}/>
+            <rect x="136" y="73" width="3" height="138" fill="#FFD678" opacity="${ledOp}" ${glow}/>
+            <rect x="44" y="71" width="98" height="142" fill="${opt.glassTint}" fill-opacity="0.22"/>
+            <rect x="44" y="71" width="98" height="142" fill="url(#glassSheen)" stroke="${opt.frame}" stroke-width="3"/>
+
+            <!-- Center TV Backdrop -->
+            <rect x="144" y="71" width="352" height="142" fill="${mainFill}" stroke="#7A736A" stroke-width="0.9"/>
+            <rect x="228" y="92" width="184" height="96" rx="3" fill="#17191C" stroke="#36393F" stroke-width="2"/>
+            <polygon points="232,94 315,94 260,186 232,186" fill="#FFFFFF" opacity="0.05"/>
+            <text x="320" y="144" text-anchor="middle" font-size="12" fill="#C9CFD6" font-weight="600">TV UNIT</text>
+
+            <!-- Right Glass Cabinet -->
+            <rect x="498" y="71" width="98" height="142" fill="${opt.loft}"/>
+            <rect x="498" y="71" width="98" height="142" fill="url(#ledWash)" opacity="${ledOp}"/>
+            <line x1="500" y1="106" x2="594" y2="106" stroke="#7A736A" stroke-width="1.6"/>
+            <line x1="500" y1="142" x2="594" y2="142" stroke="#7A736A" stroke-width="1.6"/>
+            <line x1="500" y1="178" x2="594" y2="178" stroke="#7A736A" stroke-width="1.6"/>
+            <rect x="538" y="88" width="14" height="18" rx="4" fill="#6F6A63" opacity="0.55"/>
+            <rect x="530" y="160" width="16" height="18" rx="3" fill="#5D5953" opacity="0.55"/>
+            <rect x="501" y="73" width="3" height="138" fill="#FFD678" opacity="${ledOp}" ${glow}/>
+            <rect x="590" y="73" width="3" height="138" fill="#FFD678" opacity="${ledOp}" ${glow}/>
+            <rect x="498" y="71" width="98" height="142" fill="${opt.glassTint}" fill-opacity="0.22"/>
+            <rect x="498" y="71" width="98" height="142" fill="url(#glassSheen)" stroke="${opt.frame}" stroke-width="3"/>
+
+            <!-- Bottom 3-part console -->
+            <rect x="42" y="216" width="180" height="44" fill="${opt.loft}" stroke="#7A736A" stroke-width="0.9"/>
+            <line x1="112" y1="224" x2="152" y2="224" stroke="${opt.frame}" stroke-width="2" stroke-linecap="round"/>
+            <text x="132" y="245" text-anchor="middle" font-size="12" fill="#3B3732" font-weight="600">LEFT DRAWER</text>
+
+            <rect x="224" y="216" width="192" height="44" fill="${opt.accent}" stroke="#7A736A" stroke-width="0.9"/>
+            <rect x="226" y="218" width="188" height="3" fill="#FFD678" opacity="${ledOp}" ${glow}/>
+            <rect x="276" y="244" width="88" height="7" rx="1.5" fill="#181A1D"/>
+            <text x="320" y="238" text-anchor="middle" font-size="12" fill="#FFFFFF" font-weight="600">OPEN PROFILE</text>
+
+            <rect x="418" y="216" width="180" height="44" fill="${opt.loft}" stroke="#7A736A" stroke-width="0.9"/>
+            <line x1="488" y1="224" x2="528" y2="224" stroke="${opt.frame}" stroke-width="2" stroke-linecap="round"/>
+            <text x="508" y="245" text-anchor="middle" font-size="12" fill="#3B3732" font-weight="600">RIGHT DRAWER</text>
+          </g>
+        </svg>`;
+      }
+
+      if (area.id === "kitchen") {
+        return `<svg viewBox="0 0 640 300" class="w-full max-w-[640px] mx-auto block rounded">${defs}${roomFrame}
+          <g filter="url(#softShadow)">
+            <!-- Loft -->
+            <rect x="30" y="24" width="380" height="36" fill="${opt.loft}" stroke="#888"/>
+            <text x="220" y="46" text-anchor="middle" font-size="12" fill="#333" font-weight="600">KITCHEN LOFT (SHG)</text>
+            <!-- Upper Wall Cabinets -->
+            <rect x="30" y="62" width="125" height="66" fill="${opt.loft}" stroke="#888"/>
+            <rect x="157" y="62" width="125" height="66" fill="${opt.loft}" stroke="#888"/>
+            <rect x="284" y="62" width="126" height="66" fill="${opt.loft}" stroke="#888"/>
+            <text x="220" y="99" text-anchor="middle" font-size="12" fill="#333" font-weight="600">UPPER CABINETS (SHG)</text>
+            <!-- Glossy Grey Backsplash + LED -->
+            <rect x="30" y="130" width="380" height="42" fill="#B6BCC2" stroke="#888"/>
+            <rect x="30" y="130" width="380" height="42" fill="url(#glassSheen)"/>
+            <rect x="32" y="130" width="376" height="3" fill="#FFD678" opacity="${ledOp}" ${glow}/>
+            <text x="220" y="155" text-anchor="middle" font-size="12" fill="#2E3236">GLOSSY GREY BACKSPLASH</text>
+            <!-- Dark Granite Countertop -->
+            <rect x="26" y="172" width="388" height="10" fill="#1F2124"/>
+            <!-- Lower Base Units -->
+            <rect x="30" y="182" width="94" height="82" fill="${mainFill}" stroke="#555"/>
+            <rect x="125" y="182" width="94" height="82" fill="${mainFill}" stroke="#555"/>
+            <rect x="220" y="182" width="94" height="82" fill="${mainFill}" stroke="#555"/>
+            <rect x="315" y="182" width="95" height="82" fill="${mainFill}" stroke="#555"/>
+            <text x="220" y="227" text-anchor="middle" font-size="12" fill="#FFFFFF" font-weight="600">LOWER BASE UNITS</text>
+            <!-- Dining Crockery Unit -->
+            <rect x="430" y="24" width="176" height="150" fill="${opt.accent}" stroke="${opt.frame}" stroke-width="2.5"/>
+            <rect x="434" y="28" width="168" height="142" fill="url(#ledWash)" opacity="${ledOp}"/>
+            <rect x="434" y="28" width="168" height="142" fill="url(#glassSheen)"/>
+            <rect x="435" y="28" width="3" height="142" fill="#FFD678" opacity="${ledOp}" ${glow}/>
+            <text x="518" y="96" text-anchor="middle" font-size="12" fill="#222" font-weight="600">DINING CROCKERY</text>
+            <text x="518" y="114" text-anchor="middle" font-size="12" fill="#222" font-weight="600">FLUTED GLASS</text>
+            <rect x="430" y="176" width="176" height="88" fill="${opt.accent}" stroke="#555"/>
+            <text x="518" y="224" text-anchor="middle" font-size="12" fill="#222" font-weight="600">BASE DRAWERS</text>
+          </g>
+        </svg>`;
+      }
+
+      if (area.id === "master_bed" || area.id === "guest_bed") {
+        const bandLabel = area.id === "master_bed" ? "EYE-LEVEL BAND (30%)" : "ACCENT BAND / LOFT";
+        return `<svg viewBox="0 0 640 300" class="w-full max-w-[640px] mx-auto block rounded">${defs}${roomFrame}
+          <g filter="url(#softShadow)">
+            <rect x="70" y="24" width="500" height="242" fill="#D5D0C7" stroke="#6E685F"/>
+            <rect x="72" y="26" width="123" height="44" fill="${opt.loft}" stroke="#888"/>
+            <rect x="197" y="26" width="123" height="44" fill="${opt.loft}" stroke="#888"/>
+            <rect x="322" y="26" width="123" height="44" fill="${opt.loft}" stroke="#888"/>
+            <rect x="447" y="26" width="121" height="44" fill="${opt.loft}" stroke="#888"/>
+            <text x="320" y="52" text-anchor="middle" font-size="12" fill="#333" font-weight="600">TOP LOFT</text>
+            <rect x="72" y="72" width="123" height="190" fill="${mainFill}" stroke="#888"/>
+            <rect x="197" y="72" width="123" height="190" fill="${mainFill}" stroke="#888"/>
+            <rect x="322" y="72" width="123" height="190" fill="${mainFill}" stroke="#888"/>
+            <rect x="447" y="72" width="121" height="190" fill="${mainFill}" stroke="#888"/>
+            <rect x="72" y="132" width="496" height="32" fill="${opt.accent}" stroke="#666" opacity="0.95"/>
+            <text x="320" y="152" text-anchor="middle" font-size="12" fill="#FFFFFF" font-weight="600">${bandLabel}</text>
+            <text x="320" y="212" text-anchor="middle" font-size="12" fill="#2B2926" font-weight="600">FULL-HEIGHT WARDROBE SHUTTERS</text>
+          </g>
+        </svg>`;
+      }
+
+      if (area.id === "kids_bed") {
+        return `<svg viewBox="0 0 640 300" class="w-full max-w-[640px] mx-auto block rounded">${defs}${roomFrame}
+          <g filter="url(#softShadow)">
+            <rect x="40" y="26" width="330" height="42" fill="${opt.loft}" stroke="#777"/>
+            <text x="205" y="51" text-anchor="middle" font-size="12" fill="#222" font-weight="600">ACCENT LOFT</text>
+            <rect x="40" y="70" width="108" height="194" fill="${mainFill}" stroke="#777"/>
+            <rect x="150" y="70" width="108" height="194" fill="${opt.accent}" stroke="#777"/>
+            <rect x="260" y="70" width="110" height="194" fill="${mainFill}" stroke="#777"/>
+            <text x="205" y="168" text-anchor="middle" font-size="12" fill="#222" font-weight="600">WARDROBE + ACCENT</text>
+            <rect x="386" y="26" width="214" height="106" fill="${mainFill}" stroke="#777"/>
+            <rect x="396" y="38" width="194" height="38" fill="${opt.accent}" stroke="#777"/>
+            <text x="493" y="61" text-anchor="middle" font-size="12" fill="#222" font-weight="600">BOOK SHELVES</text>
+            <rect x="386" y="176" width="214" height="12" fill="${mainFill}" stroke="#666"/>
+            <rect x="386" y="188" width="214" height="76" fill="${mainFill}" stroke="#777"/>
+            <text x="493" y="230" text-anchor="middle" font-size="12" fill="#222" font-weight="600">STUDY DESK (XMT / SF)</text>
+          </g>
+        </svg>`;
+      }
+
+      if (area.id === "pooja") {
+        return `<svg viewBox="0 0 640 300" class="w-full max-w-[640px] mx-auto block rounded">${defs}${roomFrame}
+          <g filter="url(#softShadow)">
+            <rect x="160" y="24" width="320" height="242" fill="#EDE4D3" stroke="${opt.frame}" stroke-width="4"/>
+            <line x1="164" y1="86" x2="476" y2="86" stroke="#C5A059" stroke-width="2.5"/>
+            <line x1="164" y1="150" x2="476" y2="150" stroke="#C5A059" stroke-width="2.5"/>
+            <rect x="245" y="34" width="150" height="34" fill="#DCE6EC" stroke="#888"/>
+            <text x="320" y="55" text-anchor="middle" font-size="12" fill="#444">TOP WINDOW</text>
+            <rect x="175" y="76" width="140" height="120" fill="${mainFill}" fill-opacity="0.9" stroke="${opt.frame}" stroke-width="2"/>
+            <rect x="325" y="76" width="140" height="120" fill="${mainFill}" fill-opacity="0.9" stroke="${opt.frame}" stroke-width="2"/>
+            <rect x="178" y="78" width="3" height="116" fill="#FFD678" opacity="${ledOp}" ${glow}/>
+            <rect x="459" y="78" width="3" height="116" fill="#FFD678" opacity="${ledOp}" ${glow}/>
+            <text x="245" y="138" text-anchor="middle" font-size="12" fill="#222" font-weight="600">DOOR / JAALI</text>
+            <text x="395" y="138" text-anchor="middle" font-size="12" fill="#222" font-weight="600">DOOR / JAALI</text>
+            <rect x="164" y="198" width="312" height="64" fill="${mainFill}" stroke="#666"/>
+            <text x="320" y="234" text-anchor="middle" font-size="12" fill="#222" font-weight="600">PEDESTAL &amp; DRAWERS</text>
+          </g>
+        </svg>`;
+      }
+
+      // Corridor
+      return `<svg viewBox="0 0 640 300" class="w-full max-w-[640px] mx-auto block rounded">${defs}${roomFrame}
+        <g filter="url(#softShadow)">
+          <rect x="70" y="26" width="350" height="146" fill="${opt.loft}" stroke="#777"/>
+          <rect x="424" y="26" width="146" height="146" fill="${opt.accent}" stroke="#777"/>
+          <text x="245" y="102" text-anchor="middle" font-size="12" fill="#333" font-weight="600">UPPER WALL PANEL / STORAGE</text>
+          <text x="497" y="102" text-anchor="middle" font-size="12" fill="#FFF" font-weight="600">ACCENT</text>
+          <rect x="70" y="174" width="500" height="4" fill="#FFD678" opacity="${ledOp}" ${glow}/>
+          <rect x="70" y="180" width="164" height="84" fill="${mainFill}" stroke="#555"/>
+          <rect x="236" y="180" width="164" height="84" fill="${mainFill}" stroke="#555"/>
+          <rect x="402" y="180" width="168" height="84" fill="${mainFill}" stroke="#555"/>
+          <text x="320" y="226" text-anchor="middle" font-size="12" fill="#FFF" font-weight="600">SHOE RACK / UTILITY BASE UNIT</text>
+        </g>
+      </svg>`;
+    }
+
+    function render() {
+      const area = AREAS[activeAreaIdx];
+      const activeOptId = activeOptByArea[area.id];
+      const opt = area.options.find(o => o.id === activeOptId) || area.options[0];
+
+      document.getElementById("areaTabs").innerHTML = AREAS.map((a, idx) => {
+        const isActive = idx === activeAreaIdx;
+        const isDone = Boolean(selectedByArea[a.id]);
+        return `<button onclick="switchArea(${idx})" class="px-3 py-1.5 rounded-md border font-medium transition flex items-center gap-1.5 ${
+          isActive
+            ? "bg-[var(--primary,#1f2937)] text-[var(--primary-foreground,#ffffff)] border-[var(--primary,#1f2937)]"
+            : "bg-[var(--card,#ffffff)] text-[var(--foreground,#1c1b19)] border-[var(--border,#e2dfd9)]"
+        }">${a.name}${isDone ? ' <span>✓</span>' : ''}</button>`;
+      }).join("");
+
+      document.getElementById("areaTitle").textContent = area.name;
+      document.getElementById("areaSubtitle").textContent = area.subtitle;
+      document.getElementById("areaNotes").textContent = area.notes;
+      document.getElementById("svgContainer").innerHTML = buildAreaSvg(area, opt);
+
+      document.getElementById("optionButtons").innerHTML = area.options.map(o => {
+        const isPreview = o.id === activeOptId;
+        const isLocked = selectedByArea[area.id] === o.id;
+        return `<button onclick="switchOpt('${o.id}')" class="px-2.5 py-2 rounded-lg border text-left transition ${
+          isPreview
+            ? "bg-[var(--primary,#1f2937)] text-[var(--primary-foreground,#ffffff)] border-[var(--primary,#1f2937)]"
+            : "bg-[var(--background,#f7f6f3)] text-[var(--foreground,#1c1b19)] border-[var(--border,#e2dfd9)]"
+        }">
+          <div class="font-semibold truncate">${o.short}</div>
+          <div class="opacity-80 truncate">${isLocked ? "✓ Finalized" : o.group === "Proposed" ? "0% Wood Proposal" : "Guide Option"}</div>
+        </button>`;
+      }).join("");
+
+      document.getElementById("optMoodBadge").textContent = opt.mood;
+      document.getElementById("optTitle").textContent = opt.title;
+
+      const isThisLocked = selectedByArea[area.id] === opt.id;
+      const selectBtn = document.getElementById("selectOptBtn");
+      selectBtn.textContent = isThisLocked ? "✓ Finalized" : "Select This Option";
+      selectBtn.className = "px-3 py-1.5 rounded-md border text-xs font-medium shrink-0 transition " +
+        (isThisLocked
+          ? "bg-[var(--primary,#1f2937)] text-[var(--primary-foreground,#ffffff)] border-[var(--primary,#1f2937)]"
+          : "bg-transparent text-[var(--foreground,#1c1b19)] border-[var(--primary,#1f2937)]");
+
+      document.getElementById("swatchList").innerHTML = opt.swatches.map(s => `
+        <div class="flex items-center gap-2.5 p-2.5 rounded-lg bg-[var(--background,#f7f6f3)] border border-[var(--border,#e2dfd9)]">
+          <span class="w-7 h-7 rounded border border-[var(--border,#e2dfd9)] shrink-0" style="background:${s.color}"></span>
+          <div class="min-w-0">
+            <div class="text-[var(--muted-foreground,#6b665e)]">${s.part}</div>
+            <div class="font-medium">${s.code}</div>
+          </div>
+        </div>
+      `).join("");
+
+      const doneCount = Object.keys(selectedByArea).length;
+      document.getElementById("progressBadge").textContent = `${doneCount} / ${AREAS.length} areas finalized`;
+      document.getElementById("ledBtn").textContent = ledOn ? "LED Profile: ON" : "LED Profile: OFF";
+
+      renderSummary();
+    }
+
+    function renderSummary() {
+      const grid = document.getElementById("summaryGrid");
+      grid.innerHTML = AREAS.map(a => {
+        const selId = selectedByArea[a.id];
+        const selOpt = a.options.find(o => o.id === selId);
+        return `
+          <div class="p-3 rounded-lg bg-[var(--background,#f7f6f3)] border border-[var(--border,#e2dfd9)] space-y-1">
+            <div class="font-semibold">${a.name}</div>
+            ${selOpt
+              ? `<div class="font-medium">${selOpt.title}</div>
+                 <div class="text-[var(--muted-foreground,#6b665e)]">${selOpt.swatches.map(s => s.code).join(" • ")}</div>`
+              : `<div class="text-[var(--muted-foreground,#6b665e)] italic">Not yet selected</div>`
+            }
+          </div>`;
+      }).join("");
+    }
+
+    window.switchArea = (idx) => { activeAreaIdx = idx; render(); };
+    window.switchOpt = (optId) => {
+      const area = AREAS[activeAreaIdx];
+      activeOptByArea[area.id] = optId;
+      render();
+    };
+
+    document.getElementById("selectOptBtn").addEventListener("click", () => {
+      const area = AREAS[activeAreaIdx];
+      selectedByArea[area.id] = activeOptByArea[area.id];
+      render();
+    });
+
+    document.getElementById("ledBtn").addEventListener("click", () => {
+      ledOn = !ledOn;
+      render();
+    });
+
+    document.getElementById("toggleSummaryBtn").addEventListener("click", () => {
+      document.getElementById("summarySection").classList.toggle("hidden");
+    });
+
+    document.getElementById("copySummaryBtn").addEventListener("click", async () => {
+      const lines = AREAS.map(a => {
+        const sel = a.options.find(o => o.id === selectedByArea[a.id]);
+        return `${a.name}: ${sel ? sel.title + " (" + sel.swatches.map(s => s.code).join(", ") + ")" : "Not selected"}`;
+      }).join("\n");
+      try {
+        await navigator.clipboard.writeText(lines);
+        document.getElementById("copySummaryBtn").textContent = "Copied!";
+        setTimeout(() => { document.getElementById("copySummaryBtn").textContent = "Copy Summary Text"; }, 1500);
+      } catch (e) {}
+    });
+
+    render();
+  </script>
+</body>
+</html>

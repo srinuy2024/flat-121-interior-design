@@ -1,0 +1,11 @@
+newmtl marble_backdrop
+Kd 0.95 0.94 0.91
+map_Kd ../swatches/404_XMT_Ancient_Greece.jpg
+
+newmtl pure_white
+Kd 0.96 0.96 0.95
+map_Kd ../swatches/101_XMT_Absolute_White.jpg
+
+newmtl brass_frame
+Kd 0.76 0.62 0.3
+
