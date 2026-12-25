@@ -407,77 +407,78 @@ const AREAS = [
   }
 },
 {
-  id:'pooja', name:'6. Pooja Room', W:4.5, D:4.25, H:9,
-  sub:'Pooja 4\'6" × 4\'3" — 3-box base + Lord Venkateswara + stepped 4511 + pooja door',
-  note:'Bottom 3-box model in 3105 (left closed box, middle pulled-out drawer, right closed box); middle Lord Venkateswara panel; alternating stepped shelves on both sides in 4511 (Crack Wood); double front pooja door.',
+  id:'pooja', name:'6. Pooja Room', W:6.5, D:5.5, H:9,
+  sub:'Pooja 6\'6" × 5\'6" — 3-box base + black granite + Lord Venkateswara + stepped 4511 + pooja door',
+  note:'Bottom 3-box model in 3105 (left closed box, middle pulled-out drawer, right closed box) topped with a Black Granite slab; wide middle Lord Venkateswara panel; alternating stepped shelves on both sides in 4511 (Crack Wood); double front pooja door.',
   ok:'Use "Pooja Doors" button in toolbar to toggle doors Open / Closed.',
   sw:[['Bottom 3-box base (L/R closed + mid drawer)','3105'],['Stepped shelves & backdrop','4511']],
   build(g){
-    // 1) Three-box base (w=3.6, x0=-1.8): Left closed box, Middle pulled drawer, Right closed box
-    doorRow(g,{x0:-1.8,y:0,w:1.18,h:2.2,d:1.5,n:1,code:'3105',kind:'door'});
+    // 1) Three-box base (w=5.2, x0=-2.6): Left closed box, Middle pulled drawer, Right closed box
+    doorRow(g,{x0:-2.6,y:0,w:1.65,h:2.2,d:1.5,n:1,code:'3105',kind:'door'});
     // Middle bay: lower closed drawer + upper pulled-out drawer
-    doorRow(g,{x0:-0.59,y:0,w:1.18,h:1.12,d:1.5,n:1,code:'3105',kind:'drawer'});
-    const pullZ = 0.55;
-    box(g,1.14,1.02,1.44,linerMat,0,1.15,pullZ);
-    box(g,1.14,1.02,0.06,M('3105'),0,1.15,1.44+pullZ);
-    box(g,0.45,0.04,0.05,brass,0,1.64,1.5+pullZ);
-    doorRow(g,{x0:0.62,y:0,w:1.18,h:2.2,d:1.5,n:1,code:'3105',kind:'door'});
-    box(g,3.7,0.08,1.55,M('3105'),0,2.2,0);
+    doorRow(g,{x0:-0.9,y:0,w:1.8,h:1.12,d:1.5,n:1,code:'3105',kind:'drawer'});
+    const pullZ = 0.58;
+    box(g,1.76,1.02,1.44,linerMat,0,1.15,pullZ);
+    box(g,1.76,1.02,0.06,M('3105'),0,1.15,1.44+pullZ);
+    box(g,0.6,0.04,0.05,brass,0,1.64,1.5+pullZ);
+    doorRow(g,{x0:0.95,y:0,w:1.65,h:2.2,d:1.5,n:1,code:'3105',kind:'door'});
+    // Black Granite top slab on bottom boxes
+    box(g,5.34,0.10,1.62,graniteMat,0,2.2,0);
 
     // 2) Upper mandir backdrop (4511) & brass framing
-    box(g,3.6,5.65,0.12,M('4511'),0,2.3,0);
-    box(g,0.08,5.65,0.95,brass,-1.84,2.3,0);
-    box(g,0.08,5.65,0.95,brass,1.84,2.3,0);
-    box(g,0.05,5.65,0.9,brass,-0.82,2.3,0);
-    box(g,0.05,5.65,0.9,brass,0.82,2.3,0);
+    box(g,5.2,5.65,0.12,M('4511'),0,2.3,0);
+    box(g,0.08,5.65,0.95,brass,-2.64,2.3,0);
+    box(g,0.08,5.65,0.95,brass,2.64,2.3,0);
+    box(g,0.06,5.65,0.9,brass,-1.26,2.3,0);
+    box(g,0.06,5.65,0.9,brass,1.26,2.3,0);
 
-    // Middle Lord Venkateswara panel
-    box(g,1.56,5.0,0.08,brass,0,2.6,0.12);
-    imgPanel(g,1.44,4.88,VENKATESH_IMG,0,2.66,0.205,0,1,0,1,false);
-    led(g,1.46,0.04,0.04,0,7.58,0.25,true);
+    // Middle Lord Venkateswara panel (wider & well-proportioned)
+    box(g,2.42,5.08,0.08,brass,0,2.56,0.12);
+    imgPanel(g,2.30,4.96,VENKATESH_IMG,0,2.62,0.205,0,1,0,1,false);
+    led(g,2.32,0.04,0.04,0,7.62,0.25,true);
 
     // Left & Right alternating stepped shelves in 4511 Crack Wood
     const leftSteps = [3.1, 4.3, 5.5, 6.7];
     const rightSteps = [3.7, 4.9, 6.1, 7.3];
     leftSteps.forEach((y,idx)=>{
-      const stepW = (idx%2===0) ? 0.92 : 0.62;
-      const stepX = (idx%2===0) ? -1.32 : -1.47;
+      const stepW = (idx%2===0) ? 1.24 : 0.85;
+      const stepX = (idx%2===0) ? -1.94 : -2.14;
       box(g,stepW,0.07,0.82,M('4511'),stepX,y,0.12);
       box(g,stepW,0.02,0.82,brass,stepX,y-0.01,0.12);
       led(g,stepW-0.1,0.03,0.03,stepX,y-0.04,0.75,false);
     });
     rightSteps.forEach((y,idx)=>{
-      const stepW = (idx%2===0) ? 0.62 : 0.92;
-      const stepX = (idx%2===0) ? 1.47 : 1.32;
+      const stepW = (idx%2===0) ? 0.85 : 1.24;
+      const stepX = (idx%2===0) ? 2.14 : 1.94;
       box(g,stepW,0.07,0.82,M('4511'),stepX,y,0.12);
       box(g,stepW,0.02,0.82,brass,stepX,y-0.01,0.12);
       led(g,stepW-0.1,0.03,0.03,stepX,y-0.04,0.75,false);
     });
 
     // Canopy
-    box(g,3.76,0.4,1.0,M('4511'),0,7.95,0);
-    box(g,3.76,0.06,1.0,brass,0,7.9,0);
-    led(g,3.3,0.04,0.04,0,7.85,0.85,true);
+    box(g,5.36,0.4,1.0,M('4511'),0,7.95,0);
+    box(g,5.36,0.06,1.0,brass,0,7.9,0);
+    led(g,4.8,0.04,0.04,0,7.85,0.85,true);
 
     // 3) Front Pooja Door (pooja door.png) — hinged double doors + top transom
-    const doorZ = 1.65;
-    box(g,0.08,8.35,0.12,brass,-1.84,0,doorZ-0.06);
-    box(g,0.08,8.35,0.12,brass,1.84,0,doorZ-0.06);
-    box(g,3.76,0.75,0.12,brass,0,7.6,doorZ-0.06);
-    imgPanel(g,3.62,0.68,POOJA_DOOR_IMG,0,7.63,doorZ+0.07,0.03,0.97,0.89,0.99,true);
+    const doorZ = 1.75;
+    box(g,0.08,8.35,0.12,brass,-2.64,0,doorZ-0.06);
+    box(g,0.08,8.35,0.12,brass,2.64,0,doorZ-0.06);
+    box(g,5.36,0.75,0.12,brass,0,7.6,doorZ-0.06);
+    imgPanel(g,5.22,0.68,POOJA_DOOR_IMG,0,7.63,doorZ+0.07,0.03,0.97,0.89,0.99,true);
 
     const leftDoor = new THREE.Group();
-    leftDoor.position.set(-1.8,0,doorZ);
-    box(leftDoor,1.79,7.58,0.07,brass,0.895,0,-0.035);
-    imgPanel(leftDoor,1.74,7.5,POOJA_DOOR_IMG,0.895,0.04,0.04,0.03,0.5,0.01,0.88,true);
-    imgPanel(leftDoor,1.74,7.5,POOJA_DOOR_IMG,0.895,0.04,-0.04,0.03,0.5,0.01,0.88,true);
+    leftDoor.position.set(-2.6,0,doorZ);
+    box(leftDoor,2.59,7.58,0.07,brass,1.295,0,-0.035);
+    imgPanel(leftDoor,2.52,7.5,POOJA_DOOR_IMG,1.295,0.04,0.04,0.03,0.5,0.01,0.88,true);
+    imgPanel(leftDoor,2.52,7.5,POOJA_DOOR_IMG,1.295,0.04,-0.04,0.03,0.5,0.01,0.88,true);
     g.add(leftDoor);
 
     const rightDoor = new THREE.Group();
-    rightDoor.position.set(1.8,0,doorZ);
-    box(rightDoor,1.79,7.58,0.07,brass,-0.895,0,-0.035);
-    imgPanel(rightDoor,1.74,7.5,POOJA_DOOR_IMG,-0.895,0.04,0.04,0.5,0.97,0.01,0.88,true);
-    imgPanel(rightDoor,1.74,7.5,POOJA_DOOR_IMG,-0.895,0.04,-0.04,0.5,0.97,0.01,0.88,true);
+    rightDoor.position.set(2.6,0,doorZ);
+    box(rightDoor,2.59,7.58,0.07,brass,-1.295,0,-0.035);
+    imgPanel(rightDoor,2.52,7.5,POOJA_DOOR_IMG,-1.295,0.04,0.04,0.5,0.97,0.01,0.88,true);
+    imgPanel(rightDoor,2.52,7.5,POOJA_DOOR_IMG,-1.295,0.04,-0.04,0.5,0.97,0.01,0.88,true);
     g.add(rightDoor);
 
     poojaDoorState = { left: leftDoor, right: rightDoor, open: true, angle: 1.85 };
